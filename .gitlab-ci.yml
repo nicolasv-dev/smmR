@@ -1,5 +1,5 @@
 build_package:
-  image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
+  image: ghcr.io/rocker-org/devcontainer/tidyverse:4.5
   stage: build
   script:
     - apt update
