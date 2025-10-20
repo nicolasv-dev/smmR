@@ -1,8 +1,8 @@
 Type: Package
 Package: smmR
 Title: Simulation, Estimation and Reliability of Semi-Markov Models
-Version: 1.0.4
-Date: 2023-02-03
+Version: 1.0.5
+Date: 2025-10-20
 Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
     comment = c(ORCID = "0000-0002-0840-016X")),
     person("Florian", "Lecocq", role = c("aut")),
@@ -44,6 +44,7 @@ LinkingTo:
     RcppArmadillo
 VignetteBuilder: knitr
 Encoding: UTF-8
+SystemRequirements: C++11
 Roxygen: list(markdown = TRUE, roclets = c("namespace", "rd", "roxytest::testthat_roclet"))
 RoxygenNote: 7.2.0
 Config/testthat/edition: 3
