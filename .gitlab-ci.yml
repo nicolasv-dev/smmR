@@ -13,7 +13,7 @@ build_package:
   artifacts:
     paths:
       - docs
-      - smmR_*.tar.gz
+      - ../smmR_*.tar.gz
 pages:
   image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
