@@ -14,12 +14,11 @@ build_package:
     - R -e 'devtools::document()'
     - R -e 'pkgdown::build_site(devel=TRUE, preview=FALSE)'
     - R -e 'devtools::check(env_vars = c("_R_CHECK_SYSTEM_CLOCK_" = 0))'
-    - echo "temporary..."
-    - ls
-    - ls ..
+    - mv ../smmR_*.tar.gz .
   artifacts:
     paths:
       - docs
+      - smmR_*.tar.gz
 pages:
   image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
