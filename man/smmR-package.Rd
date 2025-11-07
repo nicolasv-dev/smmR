@@ -94,13 +94,6 @@ Authors:
   \item Corentin Lothode (\href{https://orcid.org/0000-0002-8209-317X}{ORCID})
 }
 
-Other contributors:
-\itemize{
-  \item Caroline Berard [contributor]
-  \item Dominique Cellier [contributor]
-  \item Mathilde Sautreuil [contributor]
-}
-
 }
 \keyword{Markov}
 \keyword{availability}

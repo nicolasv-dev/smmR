@@ -128,7 +128,7 @@ get.qy <- function(x, k, upstates = x$states) {
 #' @return An array giving the value of \eqn{P_{i,j}(k)} at each time between 0
 #'   and `k` if `var = FALSE`. If `var = TRUE`, a list containing the 
 #'   following components:
-#'   \itemize{
+#'   \describe{
 #'    \item{x: }{an array giving the value of \eqn{P_{ij}(k)} at each time 
 #'      between 0 and `k`;}
 #'    \item{sigma2: }{an array giving the asymptotic variance of the estimator 
@@ -192,7 +192,7 @@ get.Py <- function(x, k, upstates = x$states) {
 #' @return An array giving the value of \eqn{q_{ij}(k)} at each time between 0 
 #'   and `k` if `var = FALSE`. If `var = TRUE`, a list containing the 
 #'   following components:
-#'   \itemize{
+#'   \describe{
 #'    \item{x: }{an array giving the value of \eqn{q_{ij}(k)} at each time 
 #'      between 0 and `k`;}
 #'    \item{sigma2: }{an array giving the asymptotic variance of the estimator 
@@ -565,8 +565,6 @@ availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) 
 #'   the BMP-failure rate, variances, lower and upper asymptotic confidence 
 #'   limits (if `x` is an object of class `smmfit`).
 #'  
-#' @noRd
-#' 
 .failureRateBMP <- function(x, k, upstates = x$states, level = 0.95, epsilon = 1e-3, klim = 10000) {
   UseMethod(".failureRateBMP", x)
 }
@@ -587,12 +585,12 @@ availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) 
 #'   for \eqn{R(k) \neq 0}. If \eqn{R(k) = 0}, we set \eqn{r(k) := 0}.
 #'   
 #'   Note that the RG-failure rate is related to the BMP-failure rate 
-#'   (see [failureRateBMP] function) by:
+#'   (see [dot-failureRateBMP] function) by:
 #'   
 #'   \deqn{r(k) = - \ln (1 - \lambda(k)),\ k \in N}
 #'   
-#'   The computation of the RG-failure rate is based on the [failureRateBMP] 
-#'   function (See [failureRateBMP] for details about the parameter `epsilon`).
+#'   The computation of the RG-failure rate is based on the [dot-failureRateBMP] 
+#'   function (See [dot-failureRateBMP] for details about the parameter `epsilon`).
 #'   
 #' @param x An object of S3 class `smmfit` or `smm`.
 #' @param k A positive integer giving the period \eqn{[0, k]} on which the 

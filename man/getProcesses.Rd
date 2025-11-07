@@ -11,18 +11,18 @@ getProcesses(sequences)
 }
 \value{
 A list giving:
-\itemize{
-\item{s : }{Cardinal of the states space;}
-\item{states : }{Vector of state space of length \eqn{s};}
-\item{M : }{The total length (sum of the length of each sequence);}
-\item{L : }{The number of sequences;}
+\describe{
+\item{s: }{Cardinal of the states space;}
+\item{states: }{Vector of state space of length \eqn{s};}
+\item{M: }{The total length (sum of the length of each sequence);}
+\item{L: }{The number of sequences;}
 \item{kmax : }{Maximum length of the sojourn times;}
 \item{Ym: }{List of semi-Markov chains;}
 \item{Jm: }{List of successively visited states for each sequence;}
 \item{Tm: }{List of successive time points when state changes for each sequence;}
 \item{Lm: }{List of sojourn time for each sequence;}
 \item{Um: }{List of backward recurrence time for each sequence;}
-\item{counting : }{List giving the counting processes such as
+\item{counting: }{List giving the counting processes such as
 \eqn{N_{ij}(k)}, \eqn{N_{i}(k)}, \eqn{N_{j}(k)}...}
 }
 }
