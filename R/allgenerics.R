@@ -128,7 +128,7 @@ get.qy <- function(x, k, upstates = x$states) {
 #' @return An array giving the value of \eqn{P_{i,j}(k)} at each time between 0
 #'   and `k` if `var = FALSE`. If `var = TRUE`, a list containing the 
 #'   following components:
-#'   \itemize{
+#'   \describe{
 #'    \item{x: }{an array giving the value of \eqn{P_{ij}(k)} at each time 
 #'      between 0 and `k`;}
 #'    \item{sigma2: }{an array giving the asymptotic variance of the estimator 
@@ -192,7 +192,7 @@ get.Py <- function(x, k, upstates = x$states) {
 #' @return An array giving the value of \eqn{q_{ij}(k)} at each time between 0 
 #'   and `k` if `var = FALSE`. If `var = TRUE`, a list containing the 
 #'   following components:
-#'   \itemize{
+#'   \describe{
 #'    \item{x: }{an array giving the value of \eqn{q_{ij}(k)} at each time 
 #'      between 0 and `k`;}
 #'    \item{sigma2: }{an array giving the asymptotic variance of the estimator 

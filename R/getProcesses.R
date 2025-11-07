@@ -2,12 +2,12 @@
 #' 
 #' @param sequences A list of sequences of states.
 #' @return A list giving:
-#'  \itemize{
+#'  \describe{
 #'    \item{s: }{Cardinal of the states space;}
 #'    \item{states: }{Vector of state space of length \eqn{s};}
 #'    \item{M: }{The total length (sum of the length of each sequence);}
 #'    \item{L: }{The number of sequences;}
-#'    \item{kmax: }{Maximum length of the sojourn times;}
+#'    \item{kmax : }{Maximum length of the sojourn times;}
 #'    \item{Ym: }{List of semi-Markov chains;}
 #'    \item{Jm: }{List of successively visited states for each sequence;}
 #'    \item{Tm: }{List of successive time points when state changes for each sequence;}

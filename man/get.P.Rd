@@ -25,7 +25,7 @@ variance.}
 An array giving the value of \eqn{P_{i,j}(k)} at each time between 0
 and \code{k} if \code{var = FALSE}. If \code{var = TRUE}, a list containing the
 following components:
-\itemize{
+\describe{
 \item{x: }{an array giving the value of \eqn{P_{ij}(k)} at each time
 between 0 and \code{k};}
 \item{sigma2: }{an array giving the asymptotic variance of the estimator
