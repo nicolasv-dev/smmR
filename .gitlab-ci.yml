@@ -5,15 +5,21 @@ build_package:
     - apt update
     - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev qpdf
     - R -e 'install.packages(c("DiscreteWeibull", "seqinr", "roxygen2", "Rcpp", "RcppArmadillo", "rmarkdown", "pkgdown", "devtools", "testthat", "roxytest"))'
+    - echo "version of installed packages"
+    - R -e 'ip <- installed.packages()[, c("Package", "Version")]; ip <- ip[order(ip[, "Package"]), ]; print(as.data.frame(ip), row.names=FALSE)'
+    - echo "pandoc version"
+    - pandoc --version
     - R -e 'devtools::build()'
     - R -e 'devtools::install_local()'
     - R -e 'devtools::document()'
     - R -e 'pkgdown::build_site(devel=TRUE, preview=FALSE)'
     - R -e 'devtools::check(env_vars = c("_R_CHECK_SYSTEM_CLOCK_" = 0))'
+    - echo "temporary..."
+    - ls
+    - ls ..
   artifacts:
     paths:
       - docs
-      - ../smmR_*.tar.gz
 pages:
   image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
