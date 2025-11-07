@@ -565,8 +565,6 @@ availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) 
 #'   the BMP-failure rate, variances, lower and upper asymptotic confidence 
 #'   limits (if `x` is an object of class `smmfit`).
 #'  
-#' @noRd
-#' 
 .failureRateBMP <- function(x, k, upstates = x$states, level = 0.95, epsilon = 1e-3, klim = 10000) {
   UseMethod(".failureRateBMP", x)
 }
@@ -587,12 +585,12 @@ availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) 
 #'   for \eqn{R(k) \neq 0}. If \eqn{R(k) = 0}, we set \eqn{r(k) := 0}.
 #'   
 #'   Note that the RG-failure rate is related to the BMP-failure rate 
-#'   (see [failureRateBMP] function) by:
+#'   (see [dot-failureRateBMP] function) by:
 #'   
 #'   \deqn{r(k) = - \ln (1 - \lambda(k)),\ k \in N}
 #'   
-#'   The computation of the RG-failure rate is based on the [failureRateBMP] 
-#'   function (See [failureRateBMP] for details about the parameter `epsilon`).
+#'   The computation of the RG-failure rate is based on the [dot-failureRateBMP] 
+#'   function (See [dot-failureRateBMP] for details about the parameter `epsilon`).
 #'   
 #' @param x An object of S3 class `smmfit` or `smm`.
 #' @param k A positive integer giving the period \eqn{[0, k]} on which the 
