@@ -2,7 +2,7 @@ Type: Package
 Package: smmR
 Title: Simulation, Estimation and Reliability of Semi-Markov Models
 Version: 1.0.6
-Date: 2026-11-27
+Date: 2026-11-28
 Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
     comment = c(ORCID = "0000-0002-0840-016X")),
     person("Florian", "Lecocq", role = c("aut")),
@@ -28,7 +28,6 @@ Description: Performs parametric and non-parametric estimation and simulation
     Estimation and simulation of discrete-time k-th order Markov chains are 
     also considered.
 URL: https://plmlab.math.cnrs.fr/lmrs/statistique/smmR, https://lmrs.pages.math.cnrs.fr/statistique/smmR
-BugReports: https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/issues
 License: GPL-3
 Imports:
     DiscreteWeibull,
