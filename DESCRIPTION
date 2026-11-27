@@ -32,9 +32,9 @@ License: GPL-3
 Imports:
     DiscreteWeibull,
     Rcpp,
-    seqinr
+    seqinr,
+    utils
 Suggests: 
-    utils,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0),
