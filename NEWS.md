@@ -69,7 +69,8 @@ content is in `?failureRate`); better description of `epsilon` and of the
 confidence intervals in `?failureRate`; the system is denoted
 S (calligraphic) in the help pages and the vignettes.
 
-* Bug reports: https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/issues.
+* The field `BugReports` is removed from DESCRIPTION (the GitHub mirror is no
+longer maintained): bugs can be reported to the maintainer.
 
 * `convolution()` returns a vector (it returned a one-column matrix).
 

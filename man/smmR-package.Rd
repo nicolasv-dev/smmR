@@ -177,7 +177,6 @@ Useful links:
 \itemize{
   \item \url{https://plmlab.math.cnrs.fr/lmrs/statistique/smmR}
   \item \url{https://lmrs.pages.math.cnrs.fr/statistique/smmR}
-  \item Report bugs at \url{https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/issues}
 }
 
 }
