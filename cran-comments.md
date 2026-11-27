@@ -22,7 +22,7 @@ This is an update of smmR 1.0.5. Main changes (see NEWS.md):
 
 * local: Ubuntu 22.04, R 4.6.2
 * GitLab CI (plmlab): rocker devcontainer tidyverse, R 4.5
-* win-builder: R-devel
+* win-builder: R-devel (Windows)
 
 ## Reverse dependencies
 
