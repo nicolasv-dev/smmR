@@ -98,3 +98,27 @@ test_that("the variance of the RG-failure rate is given by the delta method", {
   expect_equal(unname(rg[, "RG"]), unname(-log(1 - bmp[, "BMP"])))
   expect_equal(unname(rg[, "sigma2"]), unname(bmp[, "sigma2"] / (1 - bmp[, "BMP"])^2))
 })
+
+
+test_that("lengths of the simulated sequences (issue #17)", {
+  pij3 <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), 3, byrow = TRUE)
+  for (cb in c(FALSE, TRUE)) for (ce in c(FALSE, TRUE)) {
+    x <- smmparametric(c("a", "b", "c"), rep(1/3, 3), pij3, "fi",
+                       c("geom", "pois", "dweibull"),
+                       matrix(c(0.3, 2, 0.6, NA, NA, 0.8), 3),
+                       cens.beg = cb, cens.end = ce)
+    l <- sapply(1:30, function(s) lengths(simulate(x, nsim = c(100, 50), seed = s)))
+    if (!cb && !ce) {
+      expect_true(all(l >= c(100, 50)))
+    } else {
+      expect_true(all(l == c(100, 50)))
+    }
+  }
+})
+
+
+test_that("the counts are vectors, also when the package is loaded with load_all (issue #18)", {
+  p <- get.processes(list(c("a", "b", "b", "a", "a")))
+  expect_null(dim(p$counting$Ni))
+  expect_null(dim(p$counting$Nk))
+})

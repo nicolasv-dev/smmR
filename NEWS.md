@@ -16,6 +16,15 @@ for fitted models are now named `lwr` and `upr` (it was `lwr` and `upper`).
 
 ## Bug fixes
 
+* The vectors computed in C++ (counting processes) were returned as one-column
+matrices when the package was loaded with `devtools::load_all()` (error
+"non-conformable arrays" in `fitsmm()`, issue #18): the option
+`RCPP_ARMADILLO_RETURN_COLVEC_AS_VECTOR` is now set for all the source files
+in `src/Makevars`.
+
+* `simulate()`: with censoring at the beginning and at the end, the simulated
+sequences could be one element longer than requested.
+
 * `logLik()`, `AIC()` and `BIC()` failed for all the models (error "The
 parameter 'sequences' should be a list of vectors"): the argument `sequences`
 was not correctly extracted from `...`. It can now be given as
@@ -42,6 +51,10 @@ Barbu and Limnios, 2008, Corollary 5.1).
 ("incompatible matrix dimensions").
 
 ## Minor improvements
+
+* `?simulate.smm`, `?simulate.smmfit`: the length of the simulated sequences
+is explained (without censoring, the last sojourn time is entirely simulated,
+so that the sequences can be longer than requested; issue #17).
 
 * Examples for `reliability()`, `availability()`, `maintainability()`,
 `failureRate()`, `mttf()`, `mttr()`, `meanSojournTimes()`,

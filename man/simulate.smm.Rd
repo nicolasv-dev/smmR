@@ -11,7 +11,8 @@
 \link{smmnonparametric} or \link{smmparametric}).}
 
 \item{nsim}{An integer or vector of integers (for multiple sequences)
-specifying the length of the sequence(s).}
+specifying the length of the sequence(s) (see Details: without
+censoring, the sequences can be longer).}
 
 \item{seed}{Optional. \code{seed} for the random number generator.
 If no \code{seed} is given, then seed is set by using the command
@@ -34,9 +35,22 @@ Notation (see \link{smmR-package} for the complete description of the models):
 \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
 kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
 
-If \code{nsim} is a single integer then a chain of that length is
-produced. If \code{nsim} is a vector of integers, then \code{length(nsim)}
-sequences are generated with respective lengths.
+If \code{nsim} is a single integer then one sequence is simulated; if \code{nsim}
+is a vector of integers, then \code{length(nsim)} sequences are simulated,
+\code{nsim} giving their respective lengths.
+
+The length of the simulated sequences depends on the censoring of the
+model (arguments \code{cens.beg} and \code{cens.end} of \link{smmparametric} and
+\link{smmnonparametric}, or of \link{fitsmm}):
+\itemize{
+\item without censoring (\code{cens.beg = FALSE} and \code{cens.end = FALSE}, the
+default), all the sojourn times are entirely simulated, the last one
+included, so that a sequence can be longer than requested: it stops
+at the end of the sojourn in progress at the requested length;
+\item with censoring at the beginning and/or at the end, the sequences have
+exactly the requested lengths (the first and/or the last sojourn times
+are cut).
+}
 }
 \examples{
 states <- c("a", "b", "c")
