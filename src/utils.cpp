@@ -1,5 +1,6 @@
 // [[Rcpp::depends(RcppArmadillo)]]
-#define RCPP_ARMADILLO_RETURN_COLVEC_AS_VECTOR
+// RCPP_ARMADILLO_RETURN_COLVEC_AS_VECTOR is defined in Makevars (for all the
+// source files, RcppExports.cpp included)
 #include <RcppArmadillo.h>
 #include <RcppArmadilloExtensions/sample.h>
 
@@ -445,15 +446,14 @@ List simulateParam(unsigned int& seed, arma::Col<arma::uword>& nsim, arma::vec& 
     // Censoring sequences
     if (censBeg && censEnd) {// Censoring at the beginning and at the end
       
+      // The simulated sequence has length t - 1 = n + l - 1: (l - 1)
+      // elements are removed, half at the beginning and half at the end, so
+      // that the censored sequence has exactly length n
       arma::uword n = nsim(m);
       arma::uword l = t - n;
-      arma::uword Nl = (arma::uword)std::floor(l / 2.0);
+      arma::uword b = (arma::uword)std::floor((l - 1) / 2.0);
       
-      if (Nl == 0) {
-        sequences[m] = sequence.subvec(Nl, (t - 1 - Nl - 1));
-      } else {
-        sequences[m] = sequence.subvec(Nl - 1, (t - 1 - Nl - 1));
-      }
+      sequences[m] = sequence.subvec(b, b + n - 1);
       
     } else if (!censBeg && censEnd) {// Censoring at the end
       
@@ -551,15 +551,14 @@ List simulateNonParam(unsigned int& seed, arma::Col<arma::uword>& nsim, arma::ve
     // Censoring sequences
     if (censBeg && censEnd) {// Censoring at the beginning and at the end
       
+      // The simulated sequence has length t - 1 = n + l - 1: (l - 1)
+      // elements are removed, half at the beginning and half at the end, so
+      // that the censored sequence has exactly length n
       arma::uword n = nsim(m);
       arma::uword l = t - n;
-      arma::uword Nl = (arma::uword)std::floor(l / 2.0);
+      arma::uword b = (arma::uword)std::floor((l - 1) / 2.0);
       
-      if (Nl == 0) {
-        sequences[m] = sequence.subvec(Nl, (t - 1 - Nl - 1));
-      } else {
-        sequences[m] = sequence.subvec(Nl - 1, (t - 1 - Nl - 1));
-      }
+      sequences[m] = sequence.subvec(b, b + n - 1);
       
     } else if (!censBeg && censEnd) {// Censoring at the end
       

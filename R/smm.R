@@ -967,14 +967,26 @@ plot.smm <- function(x, i, j, klim = NULL, ...) {
 #'   \eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
 #'   kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
 #'
-#'   If `nsim` is a single integer then a chain of that length is 
-#'   produced. If `nsim` is a vector of integers, then `length(nsim)` 
-#'   sequences are generated with respective lengths.
+#'   If `nsim` is a single integer then one sequence is simulated; if `nsim`
+#'   is a vector of integers, then `length(nsim)` sequences are simulated,
+#'   `nsim` giving their respective lengths.
+#'
+#'   The length of the simulated sequences depends on the censoring of the
+#'   model (arguments `cens.beg` and `cens.end` of [smmparametric] and
+#'   [smmnonparametric], or of [fitsmm]):
+#'   * without censoring (`cens.beg = FALSE` and `cens.end = FALSE`, the
+#'     default), all the sojourn times are entirely simulated, the last one
+#'     included, so that a sequence can be longer than requested: it stops
+#'     at the end of the sojourn in progress at the requested length;
+#'   * with censoring at the beginning and/or at the end, the sequences have
+#'     exactly the requested lengths (the first and/or the last sojourn times
+#'     are cut).
 #' 
 #' @param object An object of S3 class `smm` (inheriting from the S3 class 
 #'   [smmnonparametric] or [smmparametric]).
 #' @param nsim An integer or vector of integers (for multiple sequences) 
-#'   specifying the length of the sequence(s).
+#'   specifying the length of the sequence(s) (see Details: without
+#'   censoring, the sequences can be longer).
 #' @param seed Optional. `seed` for the random number generator. 
 #'   If no `seed` is given, then seed is set by using the command 
 #'   `set.seed(round(as.numeric(Sys.time()))`.
