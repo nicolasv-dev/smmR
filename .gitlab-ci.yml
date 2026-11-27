@@ -3,7 +3,7 @@ build_package:
   stage: build
   script:
     - apt update
-    - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev qpdf
+    - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libuv1-dev qpdf
     - R -e 'install.packages(c("DiscreteWeibull", "seqinr", "roxygen2", "Rcpp", "RcppArmadillo", "rmarkdown", "pkgdown", "devtools", "testthat", "roxytest"))'
     - echo "version of installed packages"
     - R -e 'ip <- installed.packages()[, c("Package", "Version")]; ip <- ip[order(ip[, "Package"]), ]; print(as.data.frame(ip), row.names=FALSE)'

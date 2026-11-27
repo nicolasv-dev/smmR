@@ -24,9 +24,37 @@ A list of vectors representing the sequences.
 Simulates sequences from a fitted semi-Markov model.
 }
 \details{
+Notation (see \link{smmR-package} for the complete description of the models):
+\eqn{(Z_k)_{k \in \mathbb{N}}}{(Z_k), k in N} is the semi-Markov chain,
+\eqn{(J_n)_{n \in \mathbb{N}}}{(J_n), n in N} its embedded Markov chain
+(initial distribution \code{init}, transition matrix \eqn{p} = \code{ptrans}),
+\eqn{(X_n)_{n \in \mathbb{N}^*}}{(X_n), n in N*} the sojourn times,
+\eqn{q_{ij}(k) = p_{ij} f_{ij}(k)}{q_ij(k) = p_ij f_ij(k)} the semi-Markov
+kernel and \eqn{s = \textrm{card}(E)}{s = card(E)}.
+
 If \code{nsim} is a single integer then a chain of that length is
 produced. If \code{nsim} is a vector of integers, then \code{length(nsim)}
 sequences are generated with respective lengths.
+}
+\examples{
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0, 0.6, 0.4,
+                   0.5, 0, 0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+param <- matrix(c(0.3, 2, 0.6,
+                  NA, NA, 0.8), nrow = 3)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3),
+                   ptrans = ptrans, type.sojourn = "fi",
+                   distr = c("geom", "pois", "dweibull"), param = param)
+
+# Estimation on a simulated sequence
+seqs <- simulate(x, nsim = 5000, seed = 1)
+est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
+              distr = c("geom", "pois", "dweibull"))
+
+# Sequence simulated from the estimated model
+head(simulate(est, nsim = 100, seed = 2)[[1]], 20)
+
 }
 \references{
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
