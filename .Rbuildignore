@@ -4,7 +4,7 @@
 ^Meta$
 ^\.editorconfig$
 ^\.gitlab-ci\.yml$
-^papers\/.*
+^papers$
 ^LICENSE
 ^_pkgdown\.yml$
 ^docs$
