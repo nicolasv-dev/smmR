@@ -1,5 +1,19 @@
 # smmR (development version)
 
+* New data set `rouenRain`: daily precipitation at the station Rouen-Boos
+  (Météo-France, Normandy, France) from 1995 to 2024, with an example on the
+  lengths of the summer dry spells.
+
+* `logLik()`, `AIC()` and `BIC()` of a non-parametric model censored at the end
+  (`cens.end = TRUE`): the log-likelihood was `NaN` (or only the contribution
+  of the initial distribution); it is now the log-likelihood of the couple
+  Markov chain (state, backward recurrence time), computed from the kernel of
+  the model. It is `-Inf` when the model gives a probability 0 to an observed
+  sojourn time: this happens for a fitted non-parametric model when the last
+  (censored) sojourn time of a sequence is longer than all the complete ones,
+  since the estimated sojourn time distributions are then normalized on the
+  complete sojourn times.
+
 * Vignette `Textile-Factory`: the package is called smmR (it was still called
   SMM, the name of the previous package), and the simulated sequence is
   reproducible (`seed = 1`).
