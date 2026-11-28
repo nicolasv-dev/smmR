@@ -122,3 +122,34 @@ test_that("the counts are vectors, also when the package is loaded with load_all
   expect_null(dim(p$counting$Ni))
   expect_null(dim(p$counting$Nk))
 })
+
+
+test_that("log-likelihood of a non-parametric model censored at the end", {
+  state <- cut(rouenRain$rr, breaks = c(-Inf, 1, 10, Inf), right = FALSE,
+               labels = c("D", "W", "H"))
+  summer <- format(rouenRain$date, "%m") %in% c("06", "07", "08")
+  seqs <- split(as.character(state[summer]), format(rouenRain$date[summer], "%Y"))
+  st <- c("D", "W", "H")
+  np <- suppressMessages(fitsmm(seqs, st, "fij", cens.end = TRUE))
+  ll <- logLik(np)
+  expect_true(is.finite(ll))
+  # equal to the maximum log-likelihood of the couple Markov chain (Z, U)
+  N <- get.Niuj(seqs)[st, , st]
+  Niu <- apply(N, c(1, 2), sum)
+  m <- N > 0
+  ll0 <- sum(N[m] * log((N / array(Niu, dim(N)))[m]))
+  ns <- table(factor(sapply(seqs, `[`, 1), levels = st))
+  mi <- ns > 0 & np$init > 0
+  expect_equal(as.numeric(ll), ll0 + sum(ns[mi] * log(np$init[mi])),
+               tolerance = 1e-8)
+  # constrained model: smaller log-likelihood, no NaN
+  np2 <- suppressMessages(fitsmm(seqs, st, "fi", cens.end = TRUE))
+  expect_false(is.nan(logLik(np2)))
+  expect_lt(logLik(np2), ll)
+})
+
+
+test_that("data set rouenRain", {
+  expect_equal(dim(rouenRain), c(10958L, 2L))
+  expect_false(anyNA(rouenRain$rr))
+})

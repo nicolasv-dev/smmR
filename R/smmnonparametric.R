@@ -450,40 +450,37 @@ get.Kpar.smmnonparametric <- function(x) {
       
     }
     
-  } else {# Censoring
+  } else {# Censoring at the end: likelihood of the couple Markov chain (Z, U)
+    # (Barbu and Limnios, 2008, Proposition 6.1, p. 137): from (i, u), the
+    # chain jumps to (j, 0) with probability q_ij(u + 1) / Hbar_i(u) or stays
+    # in i, going to (i, u + 1), with probability Hbar_i(u + 1) / Hbar_i(u)
     
     s <- processes$s
-    Y <- processes$Y
-    U <- processes$U
     
-    # Computation of Niujv (couple Markov chain (Y, U))
-    Y <- lapply(Y, function(x) x - 1)
-    Niujv <- getCountingNiuj(Y, U, s, kmax)
-    Niu <- apply(Niujv, c(1, 2), sum)
+    # Counts N_iuj of the transitions of (Z, U), u = 0, ..., kmax - 1
+    Ym <- lapply(processes$Ym, function(y) y - 1)
+    Niuj <- getCountingNiuj(Ym, processes$Um, s, kmax)
     
-    phat <- Niujv / array(Niu, c(s, kmax, s))
-    phat[is.na(phat)] <- 0
+    # Kernel of the model and survival functions of the sojourn times
+    q <- get.kernel(x = x, k = kmax) # q[i, j, u + 1] = q_ij(u)
+    hik <- apply(q, c(1, 3), sum)
+    Hbar <- 1 - t(apply(hik, 1, cumsum)) # Hbar[i, u + 1] = P(X > u | J = i)
     
-    piujv <-
-      apply(
-        X = phat,
-        MARGIN = c(1, 2, 3),
-        FUN = function(x)
-          ifelse(length(x[x != 0]) > 0, x[x != 0], 0)
-      )
+    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti]))
     
-    Niub <-
-      apply(
-        X = Niujv,
-        MARGIN = c(1, 2, 3),
-        FUN = function(x)
-          ifelse(length(x[x != 0]) > 0, x[x != 0], 0)
-      )
-    
-    maskNiub <- Niub != 0 & piujv != 0
-    
-    logLik <- sum(Nstarti * log(init)) +
-      sum(Niub[maskNiub] * log(piujv[maskNiub]))
+    for (u in 0:(kmax - 1)) {
+      for (i in 1:s) {
+        for (j in 1:s) {
+          n <- Niuj[i, u + 1, j]
+          if (n > 0) {
+            num <- if (i == j) Hbar[i, u + 2] else q[i, j, u + 2]
+            # A sojourn longer than possible under the model has probability 0
+            prob <- if (Hbar[i, u + 1] > 0) num / Hbar[i, u + 1] else 0
+            logLik <- logLik + n * log(max(prob, 0))
+          }
+        }
+      }
+    }
     
   }
   
