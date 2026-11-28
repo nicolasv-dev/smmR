@@ -1,3 +1,9 @@
+# smmR (development version)
+
+* Vignette `Textile-Factory`: the package is called smmR (it was still called
+  SMM, the name of the previous package), and the simulated sequence is
+  reproducible (`seed = 1`).
+
 # smmR 1.0.6
 
 ## Breaking changes
