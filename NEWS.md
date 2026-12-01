@@ -1,4 +1,42 @@
-# smmR (development version)
+# smmR 1.0.7
+
+## New methods
+
+* `print()` methods for the specified and fitted models (classes `smm`,
+  `smmfit`, `mm`, `mmfit`): state space, initial distribution, transition
+  matrix, sojourn time distributions and, for a fitted model, the
+  log-likelihood and the number of sequences and of observations. The
+  components of a model are still obtained by `x$...` (or `str(unclass(x))`).
+
+* `summary()` methods for the fitted models (`smmfit`, `mmfit`): table of the
+  estimated coefficients with their standard errors, log-likelihood, AIC and
+  BIC.
+
+* `coef()`, `vcov()` and `nobs()` methods. `coef()` returns the transition
+  probabilities and the parameters of the sojourn time distributions;
+  `vcov()` returns the asymptotic variance-covariance matrix of the estimators:
+  multinomial for the transition probabilities of a Markov chain, inverse of
+  the observed Fisher information (numerical Hessian of the log-likelihood,
+  censored sojourn times included) for a parametric semi-Markov model. For a
+  non-parametric semi-Markov model, the asymptotic variances remain given by
+  `get.kernel(var = TRUE)` and the reliability functions.
+
+* `logLik()` now returns an object of class `"logLik"`, with the attributes
+  `df` (number of parameters, `get.Kpar()`) and `nobs` (total length of the
+  sequences), so that `stats::AIC()` and `stats::BIC()` also apply to it; the
+  methods `AIC()` and `BIC()` of the package are computed from it.
+  Use `as.numeric(logLik(x))` to get the value alone.
+
+## Other changes
+
+* The sequences can be given as factors (in a list), as well as character or
+  numeric vectors.
+
+* Checks of the arguments: the conditions use `&&` and `||`, so that the
+  dimensions of an argument are only checked when its type is correct. The
+  check that the initial distribution (`init`, `init.estim`) sums to one
+  always succeeded, as well as the check of the rows of `ptrans` in `mm()`;
+  they now give an error when the sum is not one.
 
 * The package is mirrored on GitHub (<https://github.com/nicolasv-dev/smmR>),
   where issues can be reported: the field `BugReports` points to its issues
