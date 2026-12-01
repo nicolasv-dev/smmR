@@ -1,5 +1,11 @@
 # smmR (development version)
 
+* The package is mirrored on GitHub (<https://github.com/nicolasv-dev/smmR>),
+  where issues can be reported: the field `BugReports` points to its issues
+  page, and `CONTRIBUTING.md` explains how to report a problem or propose a
+  change. The former mirror (`corentin-dev/smmR`, version 1.0.4) is no longer
+  updated.
+
 * New data set `rouenRain`: daily precipitation at the station Rouen-Boos
   (Météo-France, Normandy, France) from 1995 to 2024, with an example on the
   lengths of the summer dry spells.
