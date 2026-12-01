@@ -1,27 +1,33 @@
-## Submission of smmR 1.0.6
+## Release summary
 
-This is an update of smmR 1.0.5. Main changes (see NEWS.md):
+smmR 1.0.7 comes only a few days after 1.0.6 (2026-11-28). We apologize for
+the short interval: the new standard S3 methods are required for the
+submission of an article describing the package to the Journal of Statistical
+Software, whose editors ask for classed objects with print(), summary(),
+coef(), vcov(), logLik() and nobs() methods, and whose reviewers use the CRAN
+version.
 
-* bug fixes: `logLik()`, `AIC()` and `BIC()` methods (they always failed),
-  limit distribution of a semi-Markov chain, asymptotic variance of the
-  RG-failure rate, sequences with only one state or with sojourn times all
-  equal to 1, length of the simulated sequences with censoring;
-* `getKernel()` and `getProcesses()` are renamed `get.kernel()` and
-  `get.processes()` (the old names are deprecated, not removed);
-* new documentation (description of the models and of the notation, formulas,
-  references, examples for all the exported functions) and non-regression
-  tests.
+Changes (see NEWS.md):
+
+* new S3 methods `print()`, `summary()`, `coef()`, `vcov()` and `nobs()` for
+  the Markov and semi-Markov models; `logLik()` returns an object of class
+  "logLik";
+* sequences can be given as factors;
+* stricter checks of the arguments (the sum of the initial distribution was
+  not checked);
+* new data set `rouenRain` (Meteo-France open data, Licence Ouverte 2.0) and
+  log-likelihood of the non-parametric models censored at the end.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
 
-(R CMD check --as-cran, with the CRAN incoming checks.)
+* "Days since last update": see the release summary above.
 
 ## Test environments
 
 * local: Ubuntu 22.04, R 4.6.2
-* GitLab CI (plmlab): rocker devcontainer tidyverse, R 4.5
+* GitLab CI (plmlab): rocker devcontainer tidyverse
 * win-builder: R-devel (Windows)
 
 ## Reverse dependencies
