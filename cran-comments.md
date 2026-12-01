@@ -1,6 +1,6 @@
 ## Release summary
 
-smmR 1.0.7 comes about one month after 1.0.6 (2026-11-28). We apologize for
+smmR 1.0.7 comes only a few days after 1.0.6 (2026-11-28). We apologize for
 the short interval: the new standard S3 methods are required for the
 submission of an article describing the package to the Journal of Statistical
 Software, whose editors ask for classed objects with print(), summary(),
