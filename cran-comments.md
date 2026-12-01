@@ -1,3 +1,10 @@
+## Resubmission
+
+This is a resubmission. In this version we have:
+
+* replaced the relative link to CONTRIBUTING.md (a file excluded from the
+  package build) in README.md by its full URL.
+
 ## Release summary
 
 smmR 1.0.7 comes only a few days after 1.0.6 (2026-11-28). We apologize for

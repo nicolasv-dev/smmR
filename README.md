@@ -120,7 +120,7 @@ Contributions to this package are warmly welcome. Do not hesitate to open an iss
 
 The reference repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/). It is mirrored on [GitHub](https://github.com/nicolasv-dev/smmR), where anyone can [open an issue](https://github.com/nicolasv-dev/smmR/issues) to report a problem, ask a question or propose a change. Bug reports and questions can also be sent to the maintainer (see the `DESCRIPTION` file).
 
-If you want to contribute to the code, you can fork the repository, make some changes and create a pull request to have them integrated into the package. You can use the `devtools::check()` function in order to verify that tests are still passing. See also the [contributing guidelines](CONTRIBUTING.md).
+If you want to contribute to the code, you can fork the repository, make some changes and create a pull request to have them integrated into the package. You can use the `devtools::check()` function in order to verify that tests are still passing. See also the [contributing guidelines](https://github.com/nicolasv-dev/smmR/blob/master/CONTRIBUTING.md).
 
 If you encounter a problem, open a new issue. Try to be concise and explain what the problem is. If you have an example code that shows the error, it can be helpful.
 
