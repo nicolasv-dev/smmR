@@ -22,6 +22,9 @@ build_package:
 pages:
   image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
+  # the public website is only published from the default branch (master)
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mkdir public
     - mv docs/* public

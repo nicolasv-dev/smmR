@@ -1,118 +1,113 @@
-# Semi Markov Model
+# smmR: Simulation, Estimation and Reliability of Semi-Markov Models
 
-[![PLMLab build status](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/badges/master/pipeline.svg)](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/pipelines) [![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR) [![RDocumentation](https://api.rdocumentation.org/badges/version/smmR)](https://lmrs.pages.math.cnrs.fr/statistique/smmR/)
+[![PLMLab build status](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/badges/master/pipeline.svg)](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/pipelines) [![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR) [![Website](https://img.shields.io/badge/website-pkgdown-blue)](https://lmrs.pages.math.cnrs.fr/statistique/smmR/)
 
-## Description
+**smmR** performs the simulation, the parametric and non-parametric estimation
+and the reliability analysis of multi-state discrete-time semi-Markov models,
+and the simulation and estimation of Markov chains of order *k*.
 
-Performs parametric and non-parametric estimation and simulation for multi-state discrete-time semi-Markov processes.
+* **Models**: the sojourn time distributions depend on the current and next
+  states (`"fij"`), on the current state only (`"fi"`), on the next state only
+  (`"fj"`) or on none of them (`"f"`). They are either non-parametric, or chosen
+  among the uniform, geometric, Poisson, discrete Weibull and negative binomial
+  distributions.
+* **Estimation** by maximum likelihood, from one or several sequences, with or
+  without censoring at the beginning and/or at the end of the sequences.
+* **Objects and methods**: a model is specified by `smmparametric()`,
+  `smmnonparametric()` or `mm()` and fitted by `fitsmm()` or `fitmm()`; the
+  specified and fitted models share the methods `print()`, `simulate()`,
+  `plot()`, `coef()`, `logLik()`, `AIC()` and `BIC()`, and the fitted models also
+  have `summary()`, `vcov()` (standard errors of the parameters) and `nobs()`.
+* **Reliability**: reliability, availability, maintainability, BMP- and
+  RG-failure rates, mean times to failure and to repair, with asymptotic
+  confidence intervals for the fitted models.
+* **Basic quantities** of semi-Markov chains: semi-Markov kernel, Markov renewal
+  function, transition function, limit distribution, mean sojourn and recurrence
+  times.
+* **Data**: the data set `rouenRain` (daily precipitation at Rouen-Boos, France,
+  1995-2024).
 
-For the parametric estimation, several discrete distributions are considered for the sojourn 
-times:
-
-- Uniform,
-- Geometric,
-- Poisson,
-- Discrete Weibull,
-- Negative Binomial.
-
-The non-parametric estimation concerns the sojourn time distributions, where no assumptions are done on the shape of distributions. Moreover, the estimation can be done on the basis of one or several sample paths, with or without censoring at the beginning or/and at the end of the sample paths. 
-
-Reliability indicators such as reliability, maintainability, availability, BMP-failure rate, RG-failure rate, mean time to failure and mean time to repair are available as well.
-
-The implemented methods are described in:
-
-* Barbu, V. S., & Limnios, N. (2008). Semi-Markov chains and hidden semi-Markov models toward applications: their use in reliability and DNA analysis (Vol. 191). _Springer Science & Business Media_. doi:10.1007/978-0-387-73173-5. ([Journal version](https://link.springer.com/book/10.1007/978-0-387-73173-5))
-
-* Barbu, V., & Limnios, N. (2006). Empirical estimation for discrete-time semi-Markov processes with applications in reliability. _Nonparametric Statistics_, 18(7-8), 483-498. doi:10.1080/10485250701261913. ([Journal version](https://www.tandfonline.com/doi/pdf/10.1080/10485250701261913))
-
-* Trevezas, S., & Limnios, N. (2011). Exact MLE and asymptotic properties for nonparametric semi-Markov models. _Journal of Nonparametric Statistics_, 23(3), 719-739. doi:10.1080/10485252.2011.555543. ([Journal version](https://www.tandfonline.com/doi/pdf/10.1080/10485252.2011.555543))
-
-Estimation and simulation of discrete-time k-th order Markov chains are 
-also considered.
+The documentation is on the [website of the package](https://lmrs.pages.math.cnrs.fr/statistique/smmR/),
+with the help pages and the vignettes ([introduction](https://lmrs.pages.math.cnrs.fr/statistique/smmR/articles/smmR.html)
+and [reliability of a textile factory](https://lmrs.pages.math.cnrs.fr/statistique/smmR/articles/Textile-Factory.html)).
 
 ## Install
 
-* Install from CRAN:
+From CRAN:
 
-```R
-install.packages('smmR')
+```r
+install.packages("smmR")
 ```
 
-* Install latest development version from `git`:
+Development version, from PLMLab:
 
-```R
-if (!require("devtools")) {
-  install.packages("devtools")
-}
-devtools::install_git(
-  url = "https://plmlab.math.cnrs.fr/lmrs/statistique/smmR",
-  dependencies = TRUE,
-  build_vignettes = FALSE)
+```r
+# install.packages("remotes")
+remotes::install_git("https://plmlab.math.cnrs.fr/lmrs/statistique/smmR")
 ```
 
 ## Quickstart
 
-```R
+A semi-Markov model with three states, whose sojourn times depend on the
+current state: geometric in `a`, Poisson in `b`, discrete Weibull in `c`.
+
+```r
 library(smmR)
+
+states <- c("a", "b", "c")
+ptrans <- matrix(c(0,   0.6, 0.4,
+                   0.5, 0,   0.5,
+                   0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+x <- smmparametric(states = states, init = c(1/3, 1/3, 1/3), ptrans = ptrans,
+                   type.sojourn = "fi", distr = c("geom", "pois", "dweibull"),
+                   param = matrix(c(0.3, 2, 0.6, NA, NA, 0.8), nrow = 3))
+x
 ```
 
-To create an object `smmparametric`, we need several pieces of information:
+Simulation of two sequences, and estimation of the model, knowing the families
+of the distributions (`distr`) or not (non-parametric estimation):
 
-- a state space (here `states`)
-- an initial distribution (here `alpha`)
-- a transition matrix (here `p`)
-- a distribution matrix stating the laws (here `dist`)
-- parameters for each state
+```r
+seqs <- simulate(x, nsim = c(2000, 5000), seed = 1)
 
-```R
-states <- c("a", "b", "c") # state space
+est <- fitsmm(seqs, states, type.sojourn = "fi",
+              distr = c("geom", "pois", "dweibull"))
+summary(est)   # estimates, standard errors, log-likelihood, AIC, BIC
 
-alpha <- c(1, 0, 0) # initial distribution
+estnp <- fitsmm(seqs, states, type.sojourn = "fi")
+c(parametric = AIC(est), nonparametric = AIC(estnp))
 ```
 
-We define the transition matrix `p` and the distribution matrix `dist` (see [here](https://lmrs.pages.math.cnrs.fr/statistique/smmR/reference/smmparametric.html?q=geom#arguments) for details):
-```R
-p <- matrix(data = c(0.0, 0.5, 0.5,
-                     1.0, 0.0, 0.0,
-                     1.0, 0.0, 0.0),
-            nrow = 3, ncol = 3, byrow = TRUE)
+Reliability of the system whose working states are `a` and `b`, with
+asymptotic confidence intervals:
 
-distr <- matrix(c(NA, "geom", "geom", 
-                  "geom", NA, NA,
-                  "geom", NA, NA), 
-                nrow = 3, ncol = 3, byrow = TRUE) # Distribution matrix
+```r
+head(reliability(est, k = 30, upstates = c("a", "b")))
+mttf(est, upstates = c("a", "b"))
 ```
 
-There is only one parameter for the geometric distribution:
-```R
-parameters <- array(c( NA, 0.8, 0.8,
-                       0.3,  NA,  NA,
-                       0.5,  NA,  NA,
-                       NA,  NA,  NA,
-                       NA,  NA,  NA,
-                       NA,  NA,  NA), 
-                    c(3, 3, 2))
-```
+## References
 
-Finally, we create our object `smmparametric`:
+The implemented methods are described in:
 
-```R
-mysmmparam <- smmparametric(states = states, init = alpha, ptrans = p, 
-                         type.sojourn = "fij", distr = distr, param = parameters)
-```
+* V. S. Barbu and N. Limnios (2008). *Semi-Markov Chains and Hidden Semi-Markov
+  Models toward Applications: Their Use in Reliability and DNA Analysis*.
+  Lecture Notes in Statistics, vol. 191, Springer.
+  [doi:10.1007/978-0-387-73173-5](https://doi.org/10.1007/978-0-387-73173-5)
+* V. S. Barbu and N. Limnios (2006). Empirical estimation for discrete-time
+  semi-Markov processes with applications in reliability. *Journal of
+  Nonparametric Statistics*, 18(7-8), 483-498.
+  [doi:10.1080/10485250701261913](https://doi.org/10.1080/10485250701261913)
+* S. Trevezas and N. Limnios (2011). Exact MLE and asymptotic properties for
+  nonparametric semi-Markov models. *Journal of Nonparametric Statistics*,
+  23(3), 719-739.
+  [doi:10.1080/10485252.2011.555543](https://doi.org/10.1080/10485252.2011.555543)
 
-From this `smmparametric` object, we can simulate sequences:
-```R
-M <- 10000
-seq <- simulate(object = mysmmparam, nsim = M)
-```
-
-And we can fit another model, here a `smmnonparametric` object:
-```R
-estimate <- fitsmm(sequences = seq, states = states, type.sojourn = "fij")
-```
-
-You can find an application to reliability [here](https://lmrs.pages.math.cnrs.fr/statistique/smmR/articles/Textile-Factory.html).
+smmR replaces the package [SMM](https://CRAN.R-project.org/package=SMM)
+(V. S. Barbu, C. Bérard, D. Cellier, M. Sautreuil and N. Vergne (2018). SMM: An
+R Package for Estimation and Simulation of Discrete-time Semi-Markov Models.
+*The R Journal*, 10(2), 226-247,
+[doi:10.32614/RJ-2018-050](https://doi.org/10.32614/RJ-2018-050)).
 
 ## Contributing
 
