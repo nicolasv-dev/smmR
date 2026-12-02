@@ -1,3 +1,11 @@
+# smmR (development version)
+
+* README: complete title, list of the features (methods, reliability,
+  `rouenRain`), links to the website and the vignettes, quickstart with
+  `summary()` and `reliability()`, references with DOI.
+
+* The website (GitLab Pages) is only published from the branch `master`.
+
 # smmR 1.0.7
 
 ## New methods
