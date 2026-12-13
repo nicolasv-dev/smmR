@@ -50,9 +50,9 @@ equal to \eqn{1 / s}, with \eqn{s} the number of states.
 }}
 
 \item{cens.beg}{Optional. A logical value indicating whether or not
-sequences are censored at the beginning. The censoring at the beginning
-is only available for the parametric estimation (\code{distr} different from
-\code{"nonparametric"}).}
+sequences are censored at the beginning. In the non-parametric case, it
+is not available for the types \code{"fij"} and \code{"fj"} together with
+\code{cens.end = TRUE} (see Details).}
 
 \item{cens.end}{Optional. A logical value indicating whether or not
 sequences are censored at the end.}
@@ -183,15 +183,43 @@ If the sequence is censored at the beginning and/or at the end, \code{cens.beg}
 must be equal to \code{TRUE} and/or \code{cens.end} must be equal to \code{TRUE}.
 All the sequences must be censored in the same way.
 
-In the non-parametric case with several sequences, or with censoring at the
-end, the estimation is based on the couple Markov chain (state, backward
-recurrence time) (Trevezas and Limnios, 2011): the sojourn time
-distributions are Kaplan-Meier type estimators. When the longest sojourn
-observed in a state is censored and longer than all the complete sojourns
-in this state, the mass left beyond the last complete sojourn is put at
-the length of this censored sojourn (Efron's convention), split between the
-next states as the complete transitions; the estimator is then a maximum
-likelihood estimator.
+\strong{Likelihood.} The complete sojourns (followed by an observed jump)
+contribute \eqn{p_{ij} f_{ij}(k)}. With \code{cens.beg = TRUE}, the first
+sojourn of each sequence, observed on \eqn{L} time points and followed by
+a jump to \eqn{j}, contributes \eqn{p_{ij} P(X_{ij} \ge L)}: its length is
+only bounded below. This is an approximation: the exact contribution would
+depend on the unobserved time already spent in the state before the
+beginning of the observation. With \code{cens.end = TRUE}, the last sojourn of
+each sequence, observed on \eqn{L} time points, contributes
+\eqn{\sum_j p_{ij} P(X_{ij} \ge L)}, which is exact (Barbu and Limnios,
+2008, Section 4.1). Without censoring at the end, the last sojourn is not
+used. The function \link[=logLik.smm]{logLik} computes this log-likelihood.
+
+\strong{Non-parametric estimation.} The estimators are maximum likelihood
+estimators, except for the type \code{"fj"} censored at the end:
+\itemize{
+\item without censoring at the end (\code{cens.end = FALSE}), and for the
+types \code{"fi"} and \code{"f"} with censoring at the end: the log-likelihood
+splits into a term for the transition matrix, estimated by
+\eqn{N_{ij} / N_{i}}, and a term for each sojourn time distribution,
+estimated by a Kaplan-Meier estimator. Without censoring, the
+Kaplan-Meier estimator is the empirical distribution of the complete
+sojourns (direct estimation, Barbu and Limnios, 2008), whatever the
+number of sequences;
+\item for the types \code{"fij"} and \code{"fj"} censored at the end only, the
+estimation is based on the couple Markov chain (state, backward
+recurrence time) (Trevezas and Limnios, 2011), which gives the maximum
+likelihood estimator for the type \code{"fij"}; for the type \code{"fj"}, the
+sojourn time distributions are deduced from the estimated kernel of
+the type \code{"fij"} (approximation);
+\item the types \code{"fij"} and \code{"fj"} censored at the beginning and at the
+end are not implemented (non-parametric case).
+}
+In the Kaplan-Meier estimators, when the longest sojourn observed in a
+state is censored and longer than all the complete sojourns, the mass left
+beyond the last complete sojourn is put at the length of this censored
+sojourn (Efron's convention); the estimator is then a maximum likelihood
+estimator.
 }
 \examples{
 states <- c("a", "c", "g", "t")
@@ -246,6 +274,10 @@ est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fij",
 V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
 Models Toward Applications - Their Use in Reliability and DNA Analysis.
 New York: Lecture Notes in Statistics, vol. 191, Springer.
+
+S. Trevezas, N. Limnios. (2011). Exact MLE and asymptotic properties for
+nonparametric semi-Markov models. Journal of Nonparametric Statistics,
+23(3), 719-739. \doi{10.1080/10485252.2011.555543}
 }
 \seealso{
 \link{smmnonparametric}, \link{smmparametric}, \link{simulate.smm},

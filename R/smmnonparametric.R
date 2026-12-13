@@ -397,109 +397,20 @@ get.Kpar.smmnonparametric <- function(x) {
 #' 
 .logLik.smmnonparametric <- function(x, processes) {
   
-  kmax <- processes$kmax
-  type.sojourn <- x$type.sojourn
-  cens.end <- x$cens.end
-  
-  #############################
-  # Let's compute the log-likelihood
-  #############################
-  
-  init <- x$init # Initial distribution
-  Nstarti <- processes$counting$Nstarti
-  maskNstarti <- Nstarti != 0 & init != 0
-  
-  if (!cens.end) {# No censoring
-    
-    pij <- x$ptrans # Transition matrix
-    Nij <- processes$counting$Nij
-    maskNij <- Nij != 0 & pij != 0
-    
-    # An observed event of probability 0 gives a log-likelihood equal to -Inf
-    # (e.g., a sojourn time longer than the kmax of the model)
-    Nk <- switch(type.sojourn,
-                 fij = processes$counting$Nijk, fi = processes$counting$Nik,
-                 fj = processes$counting$Njk, f = processes$counting$Nk)
-    if (any(Nstarti != 0 & init == 0) || any(Nij != 0 & pij == 0) || any(Nk != 0 & x$distr == 0)) {
-      return(-Inf)
-    }
-    
-    # Contribution of the initial distribution and 
-    # the transition matrix to the log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij]))
-    
-    
-    # Contribution of the sojourn time distribution
-    if (type.sojourn == "fij") {
-      
-      Nijk <- processes$counting$Nijk
-      maskNijk <- Nijk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nijk[maskNijk] * log(x$distr[maskNijk]))
-      
-    } else if (type.sojourn == "fi") {
-      
-      Nik <- processes$counting$Nik
-      maskNik <- Nik != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nik[maskNik] * log(x$distr[maskNik]))
-      
-    } else if (type.sojourn == "fj") {
-      
-      Njk <- processes$counting$Njk
-      maskNjk <- Njk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Njk[maskNjk] * log(x$distr[maskNjk]))
-      
-    } else {
-      
-      Nk <- processes$counting$Nk
-      maskNk <- Nk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nk[maskNk] * log(x$distr[maskNk]))
-      
-    }
-    
-  } else {# Censoring at the end: likelihood of the couple Markov chain (Z, U)
-    # (Barbu and Limnios, 2008, Proposition 6.1, p. 137): from (i, u), the
-    # chain jumps to (j, 0) with probability q_ij(u + 1) / Hbar_i(u) or stays
-    # in i, going to (i, u + 1), with probability Hbar_i(u + 1) / Hbar_i(u)
-    
-    s <- processes$s
-    
-    # Counts N_iuj of the transitions of (Z, U), u = 0, ..., kmax - 1
-    Ym <- lapply(processes$Ym, function(y) y - 1)
-    Niuj <- getCountingNiuj(Ym, processes$Um, s, kmax)
-    
-    # Kernel of the model and survival functions of the sojourn times
-    q <- get.kernel(x = x, k = kmax) # q[i, j, u + 1] = q_ij(u)
-    hik <- apply(q, c(1, 3), sum)
-    Hbar <- 1 - t(apply(hik, 1, cumsum)) # Hbar[i, u + 1] = P(X > u | J = i)
-    
-    if (any(Nstarti != 0 & init == 0)) {
-      return(-Inf)
-    }
-    
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti]))
-    
-    for (u in 0:(kmax - 1)) {
-      for (i in 1:s) {
-        for (j in 1:s) {
-          n <- Niuj[i, u + 1, j]
-          if (n > 0) {
-            num <- if (i == j) Hbar[i, u + 2] else q[i, j, u + 2]
-            # A sojourn longer than possible under the model has probability 0
-            prob <- if (Hbar[i, u + 1] > 0) num / Hbar[i, u + 1] else 0
-            logLik <- logLik + n * log(max(prob, 0))
-          }
-        }
-      }
-    }
-    
+  # The sequences and the model may have different kmax: both are brought
+  # to the larger one (the model gives probability 0 to the sojourn times
+  # longer than its kmax)
+  kmax <- max(x$kmax, processes$kmax)
+  if (processes$kmax < kmax) {
+    processes$counting <- getCountingProcesses(lapply(processes$Jm, function(y) y - 1), processes$Xm, processes$s, kmax)
   }
+  x <- .extendKmax(x = x, kmax = kmax)
   
-  return(logLik)
+  .logLikSemiMarkov(init = x$init, ptrans = x$ptrans,
+                    fijk = .fijk(x$distr, x$type.sojourn, x$s),
+                    counting = processes$counting,
+                    cens.beg = x$cens.beg, cens.end = x$cens.end,
+                    strict = TRUE)
   
 }
 
@@ -660,27 +571,8 @@ logLik.smmnonparametric <- function(object, ...) {
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
   
-  #############################
-  # The sequences and the model may have different kmax:
-  # both are brought to the larger one. The model gives probability 0 to the
-  # sojourn times longer than its kmax, so sequences with such sojourn times
-  # have a log-likelihood equal to -Inf
-  #############################
-  
   kmaxseq <- processes$kmax
-  kmax <- max(kmaxseq, object$kmax)
-  
-  if (kmaxseq < kmax) {
-    processes$counting <- getCountingProcesses(lapply(processes$Jm, function(x) x - 1), processes$Xm, processes$s, kmax)
-    processes$kmax <- kmax
-  }
-  
-  x <- object
-  if (object$kmax < kmax) {
-    x <- .extendKmax(x = object, kmax = kmax)
-  }
-  
-  logLik <- .logLik.smmnonparametric(x = x, processes = processes)
+  logLik <- .logLik.smmnonparametric(x = object, processes = processes)
   
   if (kmaxseq > object$kmax && logLik == -Inf) {
     warning("Some sojourn times of 'sequences' are longer than kmax = ", object$kmax,

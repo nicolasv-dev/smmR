@@ -32,7 +32,7 @@
     if ((distr[1] == "unif") && (distr[2] == "unif")) {
       
       for (j in 1:s) {
-        param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+        param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
       }
       
       ##########################################################
@@ -42,7 +42,7 @@
       
       for (j in 1:s) {
         if (distr[j] == "unif") {
-          param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+          param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
         } else {
           
           if (cens.beg) {
@@ -327,7 +327,7 @@
           param[j, 1] <- mle$par[skipindex]
           skipindex <- skipindex + 1
         } else if (distr[j] == "unif") {
-          param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+          param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
         }
       }
       
@@ -528,7 +528,7 @@
         param[j, 1] <- mle$par[skipindex]
         skipindex <- skipindex + 1
       } else if (distr[j] == "unif") {
-        param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+        param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
       }
     }
     

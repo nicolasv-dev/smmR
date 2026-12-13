@@ -3,7 +3,8 @@
   states <- processes$states
   s <- processes$s
   kmax <- processes$kmax
-  counting <- processes$counting
+  # Counts of the complete and censored sojourn times (see .censoringCounts())
+  counting <- .censoringCounts(processes$counting, cens.beg)
   
   
   if (cens.end && type.sojourn %in% c("fij", "fj") && !.allBuiltin(distr)) {
@@ -52,7 +53,7 @@
             } else if (distr[i, j] == "pois") {
               param[i, j, ] <- .fit.param.fij.pois(counting, i, j, kmax, cens.beg)
             } else if (distr[i, j] == "unif") {
-              param[i, j, ] <- .fit.param.fij.unif(counting, i, j, kmax)
+              param[i, j, ] <- .fit.param.fij.unif(counting, i, j, kmax, if (cens.beg) counting$Nbijk[i, j, ])
             }
           }
         }
@@ -84,7 +85,9 @@
         } else if (distr[i] == "pois") {
           param[i, ] <- .fit.param.fi.pois(counting, i, kmax, cens.beg, cens.end)
         } else if (distr[i] == "unif") {
-          param[i, ] <- .fit.param.fi.unif(counting, i, kmax)
+          param[i, ] <- .fit.param.fi.unif(counting, i, kmax,
+            if (cens.beg && cens.end) counting$Nebik[i, ] else if (cens.end)
+              counting$Neik[i, ] else if (cens.beg) counting$Nbik[i, ])
         }
       }
     }
@@ -120,7 +123,7 @@
           } else if (distr[j] == "pois") {
             param[j, ] <- .fit.param.fj.pois(counting, j, kmax, cens.beg)
           } else if (distr[j] == "unif") {
-            param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+            param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
           }
         }
       }
@@ -149,7 +152,9 @@
     } else if (distr == "pois") {
       param <- .fit.param.f.pois(counting, kmax, cens.beg, cens.end)
     } else if (distr == "unif") {
-      param <- .fit.param.f.unif(counting, kmax)
+      param <- .fit.param.f.unif(counting, kmax,
+        if (cens.beg && cens.end) counting$Nebk else if (cens.end)
+          counting$Nek else if (cens.beg) counting$Nbk)
     }
     
   }

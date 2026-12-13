@@ -107,15 +107,43 @@
 #' must be equal to `TRUE` and/or `cens.end` must be equal to `TRUE`. 
 #' All the sequences must be censored in the same way.
 #' 
-#' In the non-parametric case with several sequences, or with censoring at the
-#' end, the estimation is based on the couple Markov chain (state, backward
-#' recurrence time) (Trevezas and Limnios, 2011): the sojourn time
-#' distributions are Kaplan-Meier type estimators. When the longest sojourn
-#' observed in a state is censored and longer than all the complete sojourns
-#' in this state, the mass left beyond the last complete sojourn is put at
-#' the length of this censored sojourn (Efron's convention), split between the
-#' next states as the complete transitions; the estimator is then a maximum
-#' likelihood estimator.
+#' **Likelihood.** The complete sojourns (followed by an observed jump)
+#' contribute \eqn{p_{ij} f_{ij}(k)}. With `cens.beg = TRUE`, the first
+#' sojourn of each sequence, observed on \eqn{L} time points and followed by
+#' a jump to \eqn{j}, contributes \eqn{p_{ij} P(X_{ij} \ge L)}: its length is
+#' only bounded below. This is an approximation: the exact contribution would
+#' depend on the unobserved time already spent in the state before the
+#' beginning of the observation. With `cens.end = TRUE`, the last sojourn of
+#' each sequence, observed on \eqn{L} time points, contributes
+#' \eqn{\sum_j p_{ij} P(X_{ij} \ge L)}, which is exact (Barbu and Limnios,
+#' 2008, Section 4.1). Without censoring at the end, the last sojourn is not
+#' used. The function [logLik][logLik.smm] computes this log-likelihood.
+#' 
+#' **Non-parametric estimation.** The estimators are maximum likelihood
+#' estimators, except for the type `"fj"` censored at the end:
+#' \itemize{
+#'   \item without censoring at the end (`cens.end = FALSE`), and for the
+#'     types `"fi"` and `"f"` with censoring at the end: the log-likelihood
+#'     splits into a term for the transition matrix, estimated by
+#'     \eqn{N_{ij} / N_{i}}, and a term for each sojourn time distribution,
+#'     estimated by a Kaplan-Meier estimator. Without censoring, the
+#'     Kaplan-Meier estimator is the empirical distribution of the complete
+#'     sojourns (direct estimation, Barbu and Limnios, 2008), whatever the
+#'     number of sequences;
+#'   \item for the types `"fij"` and `"fj"` censored at the end only, the
+#'     estimation is based on the couple Markov chain (state, backward
+#'     recurrence time) (Trevezas and Limnios, 2011), which gives the maximum
+#'     likelihood estimator for the type `"fij"`; for the type `"fj"`, the
+#'     sojourn time distributions are deduced from the estimated kernel of
+#'     the type `"fij"` (approximation);
+#'   \item the types `"fij"` and `"fj"` censored at the beginning and at the
+#'     end are not implemented (non-parametric case).
+#' }
+#' In the Kaplan-Meier estimators, when the longest sojourn observed in a
+#' state is censored and longer than all the complete sojourns, the mass left
+#' beyond the last complete sojourn is put at the length of this censored
+#' sojourn (Efron's convention); the estimator is then a maximum likelihood
+#' estimator.
 #' 
 #' @param sequences A list of vectors representing the sequences.
 #' @param states Vector of state space (of length s).
@@ -147,9 +175,9 @@
 #'       equal to \eqn{1 / s}, with \eqn{s} the number of states.
 #'   }
 #' @param cens.beg Optional. A logical value indicating whether or not 
-#'   sequences are censored at the beginning. The censoring at the beginning
-#'   is only available for the parametric estimation (`distr` different from
-#'   `"nonparametric"`).
+#'   sequences are censored at the beginning. In the non-parametric case, it
+#'   is not available for the types `"fij"` and `"fj"` together with
+#'   `cens.end = TRUE` (see Details).
 #' @param cens.end Optional. A logical value indicating whether or not 
 #'   sequences are censored at the end.
 #' @return Returns an object of S3 class `smmfit` (inheriting from the S3 
@@ -176,6 +204,10 @@
 #' V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov 
 #' Models Toward Applications - Their Use in Reliability and DNA Analysis. 
 #' New York: Lecture Notes in Statistics, vol. 191, Springer.
+#' 
+#' S. Trevezas, N. Limnios. (2011). Exact MLE and asymptotic properties for
+#' nonparametric semi-Markov models. Journal of Nonparametric Statistics,
+#' 23(3), 719-739. \doi{10.1080/10485252.2011.555543}
 #' 
 #' @export
 #' 
@@ -319,27 +351,16 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   
   if (all(length(distr) == 1, distr == "nonparametric")) {
     
-    if (!(cens.beg)) {
-      
-      if (processes$L > 1) {# If more than one sequence, use the estimation based on a couple Markov chain
-        smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
-      } else {
-        if (!cens.end) {
-          smm <- .fit.nonparam.nocensoring(processes = processes, type.sojourn = type.sojourn, init.estim = init.estim, cens.beg = cens.beg)
-        } else {
-          smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
-        }
-      }
-      
+    # Estimators (see Details): N_ij / N_i and Kaplan-Meier estimators when
+    # the log-likelihood factorizes, couple Markov chain otherwise
+    if (!cens.end || type.sojourn %in% c("fi", "f")) {
+      smm <- .fit.nonparam.nocensoring(processes = processes, type.sojourn = type.sojourn, init.estim = init.estim, cens.beg = cens.beg, cens.end = cens.end)
+    } else if (!cens.beg) {
+      smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
     } else {
-      
-      if (!cens.end) {
-        stop("fitsmm not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = FALSE'")
-      } else {
-        stop("fitsmm not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = TRUE'")
-      }
-      
+      stop("fitsmm is not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = TRUE' for the types \"fij\" and \"fj\"")
     }
+    
   } else {
     smm <- .fit.param(processes = processes, states = states, type.sojourn = type.sojourn, distr = distr, init.estim = init.estim, cens.end = cens.end, cens.beg = cens.beg)
   }

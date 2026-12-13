@@ -266,7 +266,7 @@ get.stationaryDistribution <- function(x) {
 #' @noRd
 #' 
 .impossibleEvent <- function(events) {
-  any(vapply(events, function(e) any(e[[1]] != 0 & e[[2]] <= 0), logical(1)))
+  any(vapply(events, function(e) any(e[[1]] != 0 & !(!is.na(e[[2]]) & e[[2]] > 0)), logical(1)))
 }
 
 #' Method to get the semi-Markov kernel \eqn{q}

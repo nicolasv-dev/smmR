@@ -42,7 +42,51 @@
   AIC and BIC (for instance geometric against discrete Weibull sojourn times,
   or Markov chains of orders 1 and 2).
 
+## New features
+
+* Non-parametric estimation censored at the beginning (`cens.beg = TRUE`):
+  Kaplan-Meier estimators for the four types of sojourn times, and for the
+  types `"fi"` and `"f"` also with `cens.end = TRUE`. The types `"fij"` and
+  `"fj"` censored at the beginning and at the end remain not implemented in
+  the non-parametric case.
+
 ## Bug fixes
+
+* Log-likelihood of the censored semi-Markov models (`logLik()`, `AIC()`,
+  `BIC()`, `anova()`, `summary()`, `vcov()` and the estimation), rewritten
+  in one function shared by the parametric and the non-parametric models,
+  and checked against an independent computation for the four types of
+  sojourn times and the four combinations of censoring:
+  - a censored sojourn time observed on `L` time points contributed
+    `P(X > L)` instead of `P(X >= L)` (parametric models);
+  - with `cens.beg = TRUE`, the first sojourn of each sequence was counted
+    twice, as a complete sojourn (`f(L)`) and as a censored one (parametric
+    models);
+  - types `"fij"` and `"fj"` censored at the end: the contribution of the
+    last sojourn was wrong in the value returned by `logLik()` (and in the
+    numerical estimation of the distributions declared by
+    `smmDistribution()`).
+
+  The parametric estimates with censoring change accordingly (for instance
+  on the summers of `rouenRain`, the likelihood ratio statistic of the
+  discrete Weibull against the geometric distribution is 31.84 instead of
+  32.36); they are now maximum likelihood estimators.
+
+* Uniform distribution: the estimation now takes the censored sojourn times
+  into account, and without censoring the estimator of the type `"f"` is the
+  longest complete sojourn time (it was the longest sojourn time, the
+  unused last sojourn included).
+
+* Non-parametric estimation (`fitsmm(distr = "nonparametric")`):
+  - several sequences without censoring: the estimation was based on the
+    couple Markov chain, which treats the last sojourn of each sequence as
+    censored, whereas `logLik()` computes the likelihood without censoring.
+    The direct (empirical) estimation is now used whatever the number of
+    sequences: it is the maximum likelihood estimator, as for one sequence;
+  - types `"fi"` and `"f"` censored at the end: Kaplan-Meier estimators of
+    the sojourn time distributions and `N_ij / N_i` for the transition
+    matrix, the maximum likelihood estimators (the couple Markov chain did
+    not give them for these types).
 
 * Non-parametric estimation censored at the end (`fitsmm()` with
   `distr = "nonparametric"`, estimation based on the couple Markov chain):
@@ -71,11 +115,6 @@
   probability 0 under the model (initial state, transition, sojourn time,
   censored sojourn time) was ignored; the log-likelihood is now `-Inf`. The
   estimation is unchanged.
-
-* Parametric semi-Markov model of type `"fj"` censored at the end: the
-  contribution of a censored last sojourn was dropped from the log-likelihood
-  when the survival function of the sojourn time in the state left (instead
-  of the mixture over the next states, used in the computation) was 0.
 
 ## Other changes
 

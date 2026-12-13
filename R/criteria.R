@@ -28,9 +28,12 @@
 #'   where \eqn{K} is the number of parameters of the model (see [get.Kpar])
 #'   and \eqn{n} the total length of the sequences.
 #'
-#'   For a non-parametric model censored at the end (`cens.end = TRUE`), the
-#'   log-likelihood is the one of the Markov chain (state, backward recurrence
-#'   time) (Barbu and Limnios, 2008, Proposition 6.1, p. 137). It is `-Inf` if
+#'   For the censored models (`cens.beg = TRUE` and/or `cens.end = TRUE`),
+#'   the contributions of the censored sojourns are given in the Details of
+#'   [fitsmm]. With censoring at the end, the log-likelihood is also the one
+#'   of the Markov chain (state, backward recurrence time) (Barbu and Limnios,
+#'   2008, Proposition 6.1, p. 137). For a non-parametric model censored at
+#'   the end, it is `-Inf` if
 #'   the model gives a probability 0 to an observed sojourn time. This cannot
 #'   happen for a model fitted by [fitsmm] on the same sequences: when the
 #'   longest sojourn observed in a state is censored, the estimator puts the

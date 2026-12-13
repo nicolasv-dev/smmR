@@ -309,7 +309,7 @@ test_that("anova() gives the likelihood ratio test of nested models", {
   expect_s3_class(a, "anova")
   expect_equal(rownames(a), c("g", "w"))
   expect_equal(a$Chisq[2], 2 * (as.numeric(logLik(w)) - as.numeric(logLik(g))))
-  expect_equal(a$Chisq[2], 32.364, tolerance = 1e-4)
+  expect_equal(a$Chisq[2], 31.836, tolerance = 1e-4)
   expect_equal(a[["Pr(>Chisq)"]][2],
                pchisq(a$Chisq[2], df = 1, lower.tail = FALSE))
   expect_equal(a$AIC, c(AIC(g), AIC(w)))
@@ -428,4 +428,122 @@ test_that("logLik is -Inf when an observed event has probability 0 (parametric a
   m <- mm(st, c(1, 0, 0), pt)
   expect_true(is.finite(as.numeric(logLik(m, sequences = list(c("a", "b", "a"))))))
   expect_equal(as.numeric(logLik(m, sequences = list(c("a", "c", "a")))), -Inf)
+})
+
+
+test_that("log-likelihood of the censored models: independent computation, all types, parametric and non-parametric", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  init <- c(0.2, 0.3, 0.5)
+  # first sojourn (cens.beg): p_ij P(X_ij >= L); last sojourn (cens.end):
+  # sum_j p_ij P(X_ij >= L); without censoring at the end, the last sojourn is not used
+  brute <- function(sq, fij, cb, ce) {
+    Sge <- function(i, j, L) 1 - sum(vapply(seq_len(L - 1), function(k) fij(i, j, k), 0))
+    ll <- 0
+    for (y in sq) {
+      r <- rle(y); J <- match(r$values, st); L <- r$lengths; n <- length(J)
+      ll <- ll + log(init[J[1]])
+      if (n > 1) for (m in 1:(n - 1)) {
+        ll <- ll + log(pt[J[m], J[m + 1]]) +
+          if (m == 1 && cb) log(Sge(J[1], J[2], L[1])) else log(fij(J[m], J[m + 1], L[m]))
+      }
+      if (ce) {
+        i <- J[n]
+        ll <- ll + log(sum(vapply(setdiff(1:3, i), function(j) pt[i, j] * Sge(i, j, L[n]), 0)))
+      }
+    }
+    ll
+  }
+  sq <- c(simulate(smmparametric(st, init, pt, "f", "geom", c(0.4, NA)), nsim = c(30, 25, 12), seed = 5),
+          list(c("a", "a", "a")))
+  K <- 300
+  P <- matrix(c(NA, 0.3, 0.5, 0.2, NA, 0.6, 0.4, 0.7, NA), 3, byrow = TRUE)
+  dm <- matrix("geom", 3, 3); diag(dm) <- NA
+  pa <- array(NA, c(3, 3, 2)); pa[, , 1] <- P
+  fd <- array(0, c(3, 3, K))
+  for (i in 1:3) for (j in 1:3) if (i != j) fd[i, j, ] <- dgeom(0:(K - 1), P[i, j])
+  mods <- list(
+    fij = list(d = dm, p = pa, fn = function(i, j, k) dgeom(k - 1, P[i, j]), np = fd),
+    fi = list(d = rep("pois", 3), p = matrix(c(2, 3, 1.5, NA, NA, NA), 3),
+              fn = function(i, j, k) dpois(k - 1, c(2, 3, 1.5)[i]),
+              np = t(sapply(c(2, 3, 1.5), function(l) dpois(0:(K - 1), l)))),
+    fj = list(d = rep("geom", 3), p = matrix(c(0.3, 0.5, 0.2, NA, NA, NA), 3),
+              fn = function(i, j, k) dgeom(k - 1, c(0.3, 0.5, 0.2)[j]),
+              np = t(sapply(c(0.3, 0.5, 0.2), function(p) dgeom(0:(K - 1), p)))),
+    f = list(d = "nbinom", p = c(2, 0.4), fn = function(i, j, k) dnbinom(k - 1, 2, 0.4),
+             np = dnbinom(0:(K - 1), 2, 0.4)))
+  for (ty in names(mods)) for (cb in c(FALSE, TRUE)) for (ce in c(FALSE, TRUE)) {
+    m <- mods[[ty]]
+    b <- brute(sq, m$fn, cb, ce)
+    xp <- smmparametric(st, init, pt, ty, m$d, m$p, cens.beg = cb, cens.end = ce)
+    xn <- smmnonparametric(st, init, pt, ty, m$np, cens.beg = cb, cens.end = ce)
+    info <- paste(ty, cb, ce)
+    expect_equal(as.numeric(logLik(xp, sequences = sq)), b, info = info)
+    expect_equal(as.numeric(logLik(xn, sequences = sq)), b, info = info)
+  }
+})
+
+
+test_that("the parametric estimators maximize the log-likelihood (censoring at the beginning and at the end)", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  x0 <- smmparametric(st, rep(1/3, 3), pt, "fi", c("geom", "pois", "nbinom"), matrix(c(0.3, 2, 3, NA, NA, 0.5), 3))
+  sq <- simulate(x0, nsim = rep(40, 30), seed = 7)
+  dm <- matrix(c(NA, "geom", "pois", "nbinom", NA, "geom", "dweibull", "pois", NA), 3, byrow = TRUE)
+  for (ty in c("fij", "fi", "fj", "f")) {
+    distr <- switch(ty, fij = dm, fi = c("geom", "pois", "nbinom"), fj = c("dweibull", "geom", "pois"), f = "nbinom")
+    fit <- suppressMessages(fitsmm(sq, st, ty, distr = distr, cens.beg = TRUE, cens.end = TRUE))
+    ll0 <- as.numeric(logLik(fit))
+    idx <- which(!is.na(fit$param))
+    obj <- function(th) {
+      y <- fit; y$param[idx] <- th
+      v <- suppressWarnings(as.numeric(logLik(y, sequences = sq)))
+      if (is.finite(v)) -v else 1e100
+    }
+    o <- optim(fit$param[idx], obj, control = list(maxit = 2000, reltol = 1e-12))
+    expect_lt(-o$value - ll0, 1e-3, label = ty)
+  }
+})
+
+
+test_that("non-parametric estimation: direct and Kaplan-Meier estimators, censoring at the beginning", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  x0 <- smmparametric(st, rep(1/3, 3), pt, "fi", c("geom", "pois", "nbinom"), matrix(c(0.3, 2, 3, NA, NA, 0.5), 3))
+  sq <- simulate(x0, nsim = rep(40, 30), seed = 7)
+  # several sequences without censoring: empirical estimators (direct estimation)
+  fit <- suppressMessages(fitsmm(sq, st, "fij"))
+  cnt <- smmR:::processesSemiMarkov(sq, st, verbose = FALSE)$counting
+  expect_equal(unname(get.ptrans(fit)), unname(cnt$Nij / rowSums(cnt$Nij)))
+  expect_equal(fit$distr[1, 2, ], cnt$Nijk[1, 2, ] / sum(cnt$Nijk[1, 2, ]))
+  # the estimators maximize the log-likelihood (type "f": softmax parametrization)
+  for (cb in c(FALSE, TRUE)) for (ce in c(FALSE, TRUE)) {
+    fit <- suppressMessages(fitsmm(sq, st, "f", cens.beg = cb, cens.end = ce))
+    obj <- function(eta) {
+      y <- fit; y$distr <- exp(eta) / sum(exp(eta))
+      -as.numeric(logLik(y, sequences = sq))
+    }
+    o <- optim(log(pmax(fit$distr, 1e-10)), obj, method = "BFGS", control = list(maxit = 2000))
+    expect_lt(-o$value - as.numeric(logLik(fit)), 1e-4, label = paste(cb, ce))
+  }
+  # censoring at the beginning, all types: finite log-likelihood
+  for (ty in c("fij", "fi", "fj", "f")) {
+    fit <- suppressMessages(fitsmm(sq, st, ty, cens.beg = TRUE))
+    expect_true(is.finite(as.numeric(logLik(fit))), label = ty)
+  }
+  expect_error(fitsmm(sq, st, "fij", cens.beg = TRUE, cens.end = TRUE), "not implemented")
+  expect_error(fitsmm(sq, st, "fj", cens.beg = TRUE, cens.end = TRUE), "not implemented")
+})
+
+
+test_that("uniform distribution: the censored sojourn times are taken into account", {
+  st <- c("a", "b")
+  pt <- matrix(c(0, 1, 1, 0), 2, byrow = TRUE)
+  x <- smmparametric(st, c(0.5, 0.5), pt, "f", "unif", c(6, NA), cens.end = TRUE)
+  sq <- simulate(x, nsim = rep(10, 50), seed = 3)
+  fit <- suppressMessages(fitsmm(sq, st, "f", distr = "unif", cens.end = TRUE))
+  expect_true(is.finite(as.numeric(logLik(fit))))
+  # complete 1 and 2, censored X > 4: log L(n) = -3 log(n) + log(n - 4), maximum at n = 6
+  expect_equal(smmR:::.fitUnif(c(1, 1, 0, 0), c(0, 0, 0, 1))[1], 6)
+  expect_equal(smmR:::.fitUnif(c(1, 1, 0, 0))[1], 2)
 })
