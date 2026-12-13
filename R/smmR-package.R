@@ -177,7 +177,7 @@
 #' @useDynLib smmR, .registration = TRUE
 ## usethis namespace: end
 ## usethis namespace: start
-#' @importFrom stats logLik AIC BIC
+#' @importFrom stats logLik AIC BIC anova
 #' @importFrom Rcpp sourceCpp
 ## usethis namespace: end
 "_PACKAGE"

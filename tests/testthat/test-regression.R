@@ -292,3 +292,32 @@ test_that("non-parametric estimation censored at the end: no mass lost (Efron)",
                c(1/3, 1/3, 1/6, 0, 0, 0, 1/6), tolerance = 1e-12)
   expect_equal(as.numeric(logLik(fit)), -20.70729, tolerance = 1e-6)
 })
+
+
+test_that("anova() gives the likelihood ratio test of nested models", {
+  state <- cut(rouenRain$rr, breaks = c(-Inf, 1, 10, Inf), right = FALSE,
+               labels = c("D", "W", "H"))
+  summer <- format(rouenRain$date, "%m") %in% c("06", "07", "08")
+  seqrain <- split(as.character(state[summer]),
+                   format(rouenRain$date[summer], "%Y"))
+  st <- c("D", "W", "H")
+  g <- suppressMessages(fitsmm(seqrain, st, "fi", distr = c("geom", "geom", "geom"),
+                               cens.beg = TRUE, cens.end = TRUE))
+  w <- suppressMessages(fitsmm(seqrain, st, "fi", distr = c("dweibull", "geom", "geom"),
+                               cens.beg = TRUE, cens.end = TRUE))
+  a <- anova(w, g)
+  expect_s3_class(a, "anova")
+  expect_equal(rownames(a), c("g", "w"))
+  expect_equal(a$Chisq[2], 2 * (as.numeric(logLik(w)) - as.numeric(logLik(g))))
+  expect_equal(a$Chisq[2], 32.364, tolerance = 1e-4)
+  expect_equal(a[["Pr(>Chisq)"]][2],
+               pchisq(a$Chisq[2], df = 1, lower.tail = FALSE))
+  expect_equal(a$AIC, c(AIC(g), AIC(w)))
+  expect_error(anova(g), "At least two")
+  g5 <- suppressMessages(fitsmm(seqrain[1:5], st, "fi", distr = c("geom", "geom", "geom"),
+                                cens.beg = TRUE, cens.end = TRUE))
+  expect_error(anova(g, g5), "same sequences")
+  m1 <- suppressMessages(fitmm(seqrain, st, k = 1))
+  m2 <- suppressMessages(fitmm(seqrain, st, k = 2))
+  expect_equal(anova(m1, m2)[["Df diff"]][2], 12)
+})

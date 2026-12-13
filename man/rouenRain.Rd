@@ -59,6 +59,10 @@ weibull <- fitsmm(seqrain, states, type.sojourn = "fi",
                   cens.beg = TRUE, cens.end = TRUE)
 c(geometric = AIC(geometric), weibull = AIC(weibull))
 
+# Likelihood ratio test: the geometric distribution is the discrete
+# Weibull distribution with beta = 1
+anova(geometric, weibull)
+
 # Mean length of a summer dry spell, with a confidence interval
 mttf(weibull, upstates = "D")
 
