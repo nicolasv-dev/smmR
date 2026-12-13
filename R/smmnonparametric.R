@@ -415,6 +415,15 @@ get.Kpar.smmnonparametric <- function(x) {
     Nij <- processes$counting$Nij
     maskNij <- Nij != 0 & pij != 0
     
+    # An observed event of probability 0 gives a log-likelihood equal to -Inf
+    # (e.g., a sojourn time longer than the kmax of the model)
+    Nk <- switch(type.sojourn,
+                 fij = processes$counting$Nijk, fi = processes$counting$Nik,
+                 fj = processes$counting$Njk, f = processes$counting$Nk)
+    if (any(Nstarti != 0 & init == 0) || any(Nij != 0 & pij == 0) || any(Nk != 0 & x$distr == 0)) {
+      return(-Inf)
+    }
+    
     # Contribution of the initial distribution and 
     # the transition matrix to the log-likelihood
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
@@ -467,6 +476,10 @@ get.Kpar.smmnonparametric <- function(x) {
     q <- get.kernel(x = x, k = kmax) # q[i, j, u + 1] = q_ij(u)
     hik <- apply(q, c(1, 3), sum)
     Hbar <- 1 - t(apply(hik, 1, cumsum)) # Hbar[i, u + 1] = P(X > u | J = i)
+    
+    if (any(Nstarti != 0 & init == 0)) {
+      return(-Inf)
+    }
     
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti]))
     
@@ -588,6 +601,41 @@ get.kernel.smmnonparametric <- function(x, k, var = FALSE, klim = 10000) {
 }
 
 
+#' Extend the sojourn time distributions of a nonparametric model
+#' 
+#' @description Pads the sojourn time distributions of `x` with zeros up to
+#'   `kmax` (the model gives probability 0 to the sojourn times longer than its
+#'   own kmax).
+#' 
+#' @param x An object of class [smmnonparametric].
+#' @param kmax An integer greater than or equal to `x$kmax`.
+#' @return The object `x` with its `distr` and `kmax` extended.
+#' 
+#' @noRd
+#' 
+.extendKmax <- function(x, kmax) {
+  
+  pad <- kmax - x$kmax
+  if (pad <= 0) {
+    return(x)
+  }
+  
+  if (x$type.sojourn == "fij") {
+    distr <- array(data = 0, dim = c(x$s, x$s, kmax))
+    distr[, , 1:x$kmax] <- x$distr
+  } else if (x$type.sojourn %in% c("fi", "fj")) {
+    distr <- cbind(x$distr, matrix(data = 0, nrow = x$s, ncol = pad))
+  } else {
+    distr <- c(x$distr, rep(0, pad))
+  }
+  
+  x$distr <- distr
+  x$kmax <- kmax
+  
+  return(x)
+}
+
+
 #' Log-likelihood Function
 #' 
 #' @description Computation of the log-likelihood for a semi-Markov model.
@@ -612,11 +660,33 @@ logLik.smmnonparametric <- function(object, ...) {
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
   
-  if (!(processes$kmax == object$kmax)) {
-    stop("kmax of the given sequences is different from the kmax of the estimated model 'object'")
+  #############################
+  # The sequences and the model may have different kmax:
+  # both are brought to the larger one. The model gives probability 0 to the
+  # sojourn times longer than its kmax, so sequences with such sojourn times
+  # have a log-likelihood equal to -Inf
+  #############################
+  
+  kmaxseq <- processes$kmax
+  kmax <- max(kmaxseq, object$kmax)
+  
+  if (kmaxseq < kmax) {
+    processes$counting <- getCountingProcesses(lapply(processes$Jm, function(x) x - 1), processes$Xm, processes$s, kmax)
+    processes$kmax <- kmax
   }
   
-  logLik <- .logLik.smmnonparametric(x = object, processes = processes)
+  x <- object
+  if (object$kmax < kmax) {
+    x <- .extendKmax(x = object, kmax = kmax)
+  }
+  
+  logLik <- .logLik.smmnonparametric(x = x, processes = processes)
+  
+  if (kmaxseq > object$kmax && logLik == -Inf) {
+    warning("Some sojourn times of 'sequences' are longer than kmax = ", object$kmax,
+            ", the largest sojourn time of the model 'object': they have probability 0, ",
+            "so the log-likelihood is -Inf")
+  }
   
   return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   

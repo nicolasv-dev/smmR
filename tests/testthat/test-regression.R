@@ -376,3 +376,34 @@ test_that("the built-in distributions give the same values as smmR 1.0.7", {
   expect_equal(head(simulate(x, nsim = 50, seed = 1)[[1]], 10),
                c("a", "a", "b", "b", "b", "b", "b", "a", "a", "c"))
 })
+
+
+test_that("logLik of a non-parametric model: sequences whose kmax differs from the kmax of the model", {
+  st <- c("a", "b")
+  pt <- matrix(c(0, 1, 1, 0), nrow = 2, byrow = TRUE)
+  for (ce in c(FALSE, TRUE)) {
+    x <- smmnonparametric(st, c(0.5, 0.5), pt, "f", c(0.5, 0.3, 0.2), cens.end = ce)
+    # the same model with zeros after kmax = 3
+    x6 <- smmnonparametric(st, c(0.5, 0.5), pt, "f", c(0.5, 0.3, 0.2, 0, 0, 0), cens.end = ce)
+    # kmax of the sequence (3) equal to the kmax of the model
+    s1 <- list(c("a", "a", "b", "b", "b", "a"))
+    expect_equal(as.numeric(logLik(x, sequences = s1)), log(0.5) + log(0.3) + log(0.2), info = ce)
+    # kmax of the sequence (2) smaller than the kmax of the model: accepted
+    s2 <- list(c("a", "b", "b", "a"))
+    expect_equal(as.numeric(logLik(x, sequences = s2)), log(0.5) + log(0.5) + log(0.3), info = ce)
+    expect_equal(logLik(x6, sequences = s2), logLik(x, sequences = s2), ignore_attr = TRUE)
+    # a sojourn time (4) longer than the kmax of the model: probability 0
+    s3 <- list(c("a", "a", "a", "a", "b", "a"))
+    expect_warning(ll <- logLik(x, sequences = s3), "longer than kmax = 3")
+    expect_equal(as.numeric(ll), -Inf)
+    expect_equal(as.numeric(logLik(x6, sequences = s3)), -Inf)
+    # an event of probability 0 for the model gives -Inf
+    xa <- smmnonparametric(st, c(1, 0), pt, "f", c(0.5, 0.3, 0.2), cens.end = ce)
+    expect_equal(as.numeric(logLik(xa, sequences = list(c("b", "a", "a")))), -Inf, info = ce)
+  }
+  # fitted model evaluated on new, shorter sequences
+  y <- smmnonparametric(st, c(0.5, 0.5), pt, "f", c(0.2, 0.3, 0.3, 0.2))
+  sq <- simulate(y, nsim = rep(500, 4), seed = 3)
+  fit <- suppressMessages(fitsmm(sq, st, "f", distr = "nonparametric"))
+  expect_true(is.finite(as.numeric(logLik(fit, sequences = list(c("a", "b", "a"))))))
+})

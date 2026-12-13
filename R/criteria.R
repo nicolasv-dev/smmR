@@ -36,6 +36,18 @@
 #'   longest sojourn observed in a state is censored, the estimator puts the
 #'   mass left by the Kaplan-Meier estimator at its length (see [fitsmm]).
 #'
+#'   For a non-parametric model (censored or not), the sojourn time
+#'   distributions are given on \eqn{\{1, \dots, k_{max}\}}{{1, ..., kmax}}
+#'   and have the probability 0 after \eqn{k_{max}}{kmax}. The sequences may
+#'   have a longest sojourn time different from the \eqn{k_{max}}{kmax} of the
+#'   model. When an observed sojourn time is longer than the
+#'   \eqn{k_{max}}{kmax} of the model, the likelihood is 0: the log-likelihood
+#'   is `-Inf`, with a warning. More generally, the log-likelihood of a
+#'   non-parametric model is `-Inf` as soon as an observed event (initial
+#'   state, transition, sojourn time) has the probability 0 under the model,
+#'   which is frequent for a model fitted on few sequences and evaluated on
+#'   new ones.
+#'
 #' @param object An object of S3 class `mm`, `mmfit`, `smm`
 #'   ([smmparametric] or [smmnonparametric]) or `smmfit`.
 #' @param ... The argument `sequences`: a list of vectors representing the

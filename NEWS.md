@@ -56,6 +56,16 @@
   complete transitions: this is a maximum likelihood estimator, and the
   log-likelihood is finite. The estimates are unchanged when no mass is lost.
 
+* `logLik()` of a non-parametric model (`smmnonparametric` or fitted by
+  `fitsmm(distr = "nonparametric")`) no longer requires that the longest
+  sojourn time of the sequences be equal to the `kmax` of the model, which
+  made the computation on new sequences fail most of the time. A sojourn time
+  longer than the `kmax` of the model has probability 0: the log-likelihood
+  is then `-Inf`, with a warning. Without censoring, an observed event of
+  probability 0 under the model (initial state, transition or sojourn time)
+  was ignored, so that the log-likelihood was too large; it now gives `-Inf`,
+  as in the model censored at the end.
+
 ## Other changes
 
 * New directory `data-raw/` with the script that builds the data set
