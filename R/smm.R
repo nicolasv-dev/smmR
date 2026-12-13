@@ -87,7 +87,7 @@ get.limitDistribution.smm <- function(x, klim = 10000) {
 #'   compute the reliability of the system: \eqn{T_D > k} if and only if
 #'   \eqn{Y_k \neq \Delta}{Y_k != Delta} (see [get.Py] and [reliability]). The
 #'   rows and columns of \eqn{q_Y} are the up states, in the order of
-#'   `x$states` (not of `upstates`), followed by \eqn{\Delta}{Delta}.
+#'   `get.states(x)` (not of `upstates`), followed by \eqn{\Delta}{Delta}.
 #'
 #' @param x An object of S3 class `smm` ([smmparametric] or
 #'   [smmnonparametric]) or `smmfit` (see [fitsmm]).
@@ -249,7 +249,7 @@ get.qy <- function(x, k, upstates = x$states) {
 #'   \eqn{(a, a, k + 1)}, where \eqn{a = \textrm{card}(A)}{a = card(A)}
 #'   (\eqn{a = s} by default), whose slice \eqn{l + 1} is the matrix
 #'   \eqn{P(l)}, for \eqn{l = 0, \dots, k}{l = 0, ..., k}; the rows and columns
-#'   follow the order of `x$states`. If `var = TRUE`, a list with the
+#'   follow the order of `get.states(x)`. If `var = TRUE`, a list with the
 #'   following components:
 #'   \item{x}{The array described above;}
 #'   \item{sigma2}{An array of the same dimension giving the asymptotic
@@ -379,7 +379,7 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
 #'   reliability of the system is
 #'   \deqn{R(k) = \sum_{i \in U} \alpha_i \left(1 - P_Y(k)_{i \Delta}\right),}{R(k) = sum_{i in U} alpha_i (1 - P_Y(k)[i, Delta]),}
 #'   with \eqn{\alpha}{alpha} the initial distribution (see [reliability]).
-#'   The rows and columns are the up states, in the order of `x$states`,
+#'   The rows and columns are the up states, in the order of `get.states(x)`,
 #'   followed by \eqn{\Delta}{Delta}.
 #'
 #' @param x An object of S3 class `smm` ([smmparametric] or
@@ -415,7 +415,7 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
 #' Py[, , 11]   # P_Y(10): rows/columns "a", "b", Delta
 #'
 #' # Reliability at time 10
-#' sum(x$init[1:2] * (1 - Py[1:2, 3, 11]))
+#' sum(get.init(x)[1:2] * (1 - Py[1:2, 3, 11]))
 #' reliability(x, k = 10, upstates = up)[11, ]
 #'
 #' @export
@@ -921,10 +921,10 @@ mttr.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
 #'
 #' @param x An object of S3 class `smm` (inheriting from the S3 class 
 #'   [smmnonparametric] or [smmparametric]).
-#' @param i An element of the state space vector `x$states` giving the current 
+#' @param i An element of the state space vector `get.states(x)` giving the current 
 #'   state in the following cases: `type.sojourn = "fij"` or `type.sojourn = "fi"`, 
 #'   otherwise, `i` is ignored.
-#' @param j An element of the state space vector `x$states` giving the next 
+#' @param j An element of the state space vector `get.states(x)` giving the next 
 #'   state in the following cases: `type.sojourn = "fij"` or `type.sojourn = "fj"`, 
 #'   otherwise, `j` is ignored.
 #' @param klim An integer giving the limit value for which the density will be 
@@ -946,13 +946,9 @@ mttr.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
 #' # Sojourn time distribution in state "a" before a transition to "b"
 #' plot(x, i = "a", j = "b", klim = 15)
 #'
-#' @export
-#' 
+#' @name plot.smm
 #' @import graphics
-#' 
-plot.smm <- function(x, i, j, klim = NULL, ...) {
-  NextMethod(x)
-}
+NULL
 
 
 #' Simulates semi-Markov chains
@@ -1016,8 +1012,5 @@ plot.smm <- function(x, i, j, klim = NULL, ...) {
 #' lengths(seqs)
 #' head(seqs[[1]], 20)
 #'
-#' @export
-#' 
-simulate.smm <- function(object, nsim = 1, seed = NULL, ...) {
-  NextMethod(object)
-}
+#' @name simulate.smm
+NULL

@@ -43,7 +43,7 @@ where \eqn{T_D} is the first passage time to \eqn{D}, so that the
 reliability of the system is
 \deqn{R(k) = \sum_{i \in U} \alpha_i \left(1 - P_Y(k)_{i \Delta}\right),}{R(k) = sum_{i in U} alpha_i (1 - P_Y(k)[i, Delta]),}
 with \eqn{\alpha}{alpha} the initial distribution (see \link{reliability}).
-The rows and columns are the up states, in the order of \code{x$states},
+The rows and columns are the up states, in the order of \code{get.states(x)},
 followed by \eqn{\Delta}{Delta}.
 }
 \examples{
@@ -62,7 +62,7 @@ Py <- get.Py(x, k = 10, upstates = up)
 Py[, , 11]   # P_Y(10): rows/columns "a", "b", Delta
 
 # Reliability at time 10
-sum(x$init[1:2] * (1 - Py[1:2, 3, 11]))
+sum(get.init(x)[1:2] * (1 - Py[1:2, 3, 11]))
 reliability(x, k = 10, upstates = up)[11, ]
 
 }

@@ -200,7 +200,7 @@ estimate <- fitsmm(sequences = seq, states = states, type.sojourn = "fij")
 The estimate $\hat{p}$ of the transition matrix $p$ is:
 
 ```{r}
-print(x = estimate$ptrans, digits = 2)
+print(x = get.ptrans(estimate), digits = 2)
 ```
 
 We can also plot the estimated sojourn time densities. For example, let

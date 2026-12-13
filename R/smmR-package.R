@@ -24,8 +24,9 @@
 #'     `simulate.smm()`;
 #'   \item **plot** conditional sojourn time distributions (method 
 #'     `plot.smm()`);
-#'   \item compute **log-likelihood**, **AIC** and **BIC** criteria (methods 
-#'     `logLik()`, `AIC()`, `BIC()`);
+#'   \item compute the **log-likelihood** (method `logLik()`, on any
+#'     sequences) and the **AIC** and **BIC** criteria (functions `AIC()` and
+#'     `BIC()` of \pkg{stats});
 #'   \item compute **reliability**, **maintainability**, **availability**, 
 #'     **failure rates** (methods `reliability()`, `maintainability()`, 
 #'     `availability()`, `failureRate()`).
@@ -43,8 +44,9 @@
 #'     `simulate.smmfit()`;
 #'   \item **plot** estimated conditional sojourn time distributions 
 #'     (method `plot.smmfit()`);
-#'   \item compute **log-likelihood**, **AIC** and **BIC** criteria (methods 
-#'     `logLik()`, `AIC()`, `BIC()`);
+#'   \item compute the **log-likelihood** (method `logLik()`, on any
+#'     sequences) and the **AIC** and **BIC** criteria (functions `AIC()` and
+#'     `BIC()` of \pkg{stats});
 #'   \item compute estimated **reliability**, **maintainability**, 
 #'     **availability**, **failure rates** and their **confidence intervals** 
 #'     (methods `reliability()`, `maintainability()`, `availability()`, 

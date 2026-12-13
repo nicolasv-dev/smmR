@@ -53,56 +53,6 @@ is.smmfit <- function(x) {
 }
 
 
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class `smmfit` (inheriting from the S3 classes 
-#'   `smm`, [smmnonparametric] or [smmparametric]).
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.smmfit <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
-  
-}
-
-
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class `smmfit` (inheriting from the S3 classes 
-#'   `smm`, [smmnonparametric] or [smmparametric]).
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.smmfit <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Method to get the semi-Markov kernel \eqn{q}
@@ -184,10 +134,10 @@ logLik.smmfit <- function(object, ...) {
 #'
 #' @param x An object of class `smmfit` (inheriting from the S3 classes 
 #'   `smm`, [smmnonparametric] or [smmparametric]).
-#' @param i An element of the state space vector `x$states` giving the current 
+#' @param i An element of the state space vector `get.states(x)` giving the current 
 #'   state in the following cases: `type.sojourn = "fij"` or `type.sojourn = "fi"`, 
 #'   otherwise, `i` is ignored.
-#' @param j An element of the state space vector `x$states` giving the next 
+#' @param j An element of the state space vector `get.states(x)` giving the next 
 #'   state in the following cases: `type.sojourn = "fij"` or `type.sojourn = "fj"`, 
 #'   otherwise, `j` is ignored.
 #' @param klim An integer giving the limit value for which the density will be 

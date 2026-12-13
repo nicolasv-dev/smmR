@@ -187,54 +187,6 @@ get.Kpar.mm <- function(x) {
 }
 
 
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class [mm].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.mm <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
-  
-}
-
-
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class [mm].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.mm <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Loglikelihood

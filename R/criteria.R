@@ -1,9 +1,10 @@
-#' Log-likelihood, AIC and BIC of a Markov or semi-Markov model
+#' Log-likelihood of a Markov or semi-Markov model
 #'
-#' @description Methods of the generic functions [stats::logLik],
-#'   [stats::AIC] and [stats::BIC] for the Markov and semi-Markov models of
-#'   the package: models specified by the user ([mm], [smmparametric],
-#'   [smmnonparametric]) and fitted models ([fitmm], [fitsmm]).
+#' @description Methods of the generic function [stats::logLik] for the
+#'   Markov and semi-Markov models of the package: models specified by the
+#'   user ([mm], [smmparametric], [smmnonparametric]) and fitted models
+#'   ([fitmm], [fitsmm]). The value is an object of class `"logLik"`, so that
+#'   the functions [stats::AIC] and [stats::BIC] apply to it.
 #'
 #' @details Notation (see [smmR-package] for the complete description of the models):
 #'   \eqn{\mathcal{L}}{L} is the likelihood, \eqn{K} the number of parameters of
@@ -11,10 +12,18 @@
 #'   \eqn{s = \textrm{card}(E)}{s = card(E)}.
 #'
 #'   The log-likelihood \eqn{\log \mathcal{L}}{log L} is computed on
-#'   the sequences given in the argument `sequences`. For a fitted model
-#'   (class `mmfit` or `smmfit`), this argument is optional: by default, the
-#'   value computed at the estimation, on the sequences used for the
-#'   estimation, is returned. The information criteria are
+#'   the sequences given in the argument `sequences`, which can be any
+#'   sequences on the state space of the model (for instance new sequences,
+#'   to validate a model). For a fitted model (class `mmfit` or `smmfit`),
+#'   this argument is optional: by default, the value computed at the
+#'   estimation, on the sequences used for the estimation, is returned.
+#'
+#'   The value is an object of class `"logLik"` with the attributes `df`
+#'   (the number \eqn{K} of parameters) and `nobs` (the total length
+#'   \eqn{n} of the sequences). The functions [stats::AIC] and [stats::BIC]
+#'   therefore apply directly to a fitted model, `AIC(fit)` and `BIC(fit)`,
+#'   and to any log-likelihood, `AIC(logLik(x, sequences = seqs))`. The
+#'   information criteria are
 #'   \deqn{AIC = -2 \log \mathcal{L} + 2 K, \qquad BIC = -2 \log \mathcal{L} + \log(n)\, K,}{AIC = -2 log L + 2 K,  BIC = -2 log L + log(n) K,}
 #'   where \eqn{K} is the number of parameters of the model (see [get.Kpar])
 #'   and \eqn{n} the total length of the sequences.
@@ -33,7 +42,9 @@
 #'   `sequences = ` or given as the first unnamed argument). Required for the
 #'   models specified by the user, optional for the fitted models.
 #'
-#' @return A numeric value: the log-likelihood, the AIC or the BIC.
+#' @return An object of class `"logLik"`: the value of the log-likelihood,
+#'   with the attributes `df` (number of parameters) and `nobs` (total length
+#'   of the sequences).
 #'
 #' @references
 #' V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov
@@ -49,20 +60,7 @@
 #' \method{logLik}{mm}(object, ...)
 #' \method{logLik}{mmfit}(object, ...)
 #'
-#' \method{AIC}{smmparametric}(object, ...)
-#' \method{AIC}{smmnonparametric}(object, ...)
-#' \method{AIC}{smmfit}(object, ...)
-#' \method{AIC}{mm}(object, ...)
-#' \method{AIC}{mmfit}(object, ...)
-#'
-#' \method{BIC}{smmparametric}(object, ...)
-#' \method{BIC}{smmnonparametric}(object, ...)
-#' \method{BIC}{smmfit}(object, ...)
-#' \method{BIC}{mm}(object, ...)
-#' \method{BIC}{mmfit}(object, ...)
-#'
-#'
-#' @aliases logLik.smmfit AIC.smmfit BIC.smmfit logLik.smmparametric AIC.smmparametric BIC.smmparametric logLik.smmnonparametric AIC.smmnonparametric BIC.smmnonparametric logLik.mm AIC.mm BIC.mm logLik.mmfit AIC.mmfit BIC.mmfit
+#' @aliases logLik.smmfit logLik.smmparametric logLik.smmnonparametric logLik.mm logLik.mmfit
 #'
 #' @examples
 #' states <- c("a", "c", "g", "t")
@@ -76,14 +74,19 @@
 #' est <- fitsmm(sequences = seqs, states = states, type.sojourn = "f",
 #'               distr = "pois")
 #'
-#' # Fitted model: value at the estimation
+#' # Fitted model: value at the estimation, and information criteria
 #' logLik(est)
 #' AIC(est)
 #' BIC(est)
 #'
 #' # Model specified by the user: the sequences must be given
-#' logLik(x, sequences = seqs)
-#' AIC(x, sequences = seqs)
+#' ll <- logLik(x, sequences = seqs)
+#' ll
+#' AIC(ll)
+#'
+#' # Fitted model evaluated on new sequences (validation)
+#' newseqs <- simulate(x, nsim = 2000, seed = 151)
+#' logLik(est, sequences = newseqs)
 #'
 #' @name logLik.smm
 NULL

@@ -27,7 +27,7 @@ If \code{var = FALSE}, a numeric array of dimension
 \eqn{(a, a, k + 1)}, where \eqn{a = \textrm{card}(A)}{a = card(A)}
 (\eqn{a = s} by default), whose slice \eqn{l + 1} is the matrix
 \eqn{P(l)}, for \eqn{l = 0, \dots, k}{l = 0, ..., k}; the rows and columns
-follow the order of \code{x$states}. If \code{var = TRUE}, a list with the
+follow the order of \code{get.states(x)}. If \code{var = TRUE}, a list with the
 following components:
 \item{x}{The array described above;}
 \item{sigma2}{An array of the same dimension giving the asymptotic

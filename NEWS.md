@@ -1,5 +1,32 @@
 # smmR (development version)
 
+## Breaking changes
+
+* The S3 classes now go from the most specific to the most general class: a
+  model specified by `smmparametric()` has the class
+  `c("smmparametric", "smm")` (instead of `c("smm", "smmparametric")`), and a
+  fitted model the class `c("smmfit", "smmparametric", "smm")` (same for the
+  non-parametric models). Code that tests the classes with `inherits()` or
+  the `is.*()` functions is not affected.
+
+* The methods `AIC()` and `BIC()` of the package are removed: `logLik()`
+  returns an object of class `"logLik"` (attributes `df` and `nobs`), so
+  that the functions `AIC()` and `BIC()` of the package stats apply to it.
+  `AIC(fit)` and `BIC(fit)` are unchanged for a fitted model. For a model
+  specified by the user, or for other sequences than those of the
+  estimation, write `AIC(logLik(x, sequences = seqs))` instead of
+  `AIC(x, sequences = seqs)`. The log-likelihood can still be computed on any
+  sequences, for any model, with `logLik(x, sequences = seqs)`.
+
+## New functions
+
+* Accessors to the components of the models: `get.states()`, `get.init()`,
+  `get.ptrans()`, `get.type.sojourn()`, `get.distr()` and `get.param()`
+  (help page `?accessors`), so that the internal structure of the objects
+  (`x$...`) no longer needs to be used.
+
+## Other changes
+
 * README: complete title, list of the features (methods, reliability,
   `rouenRain`), links to the website and the vignettes, quickstart with
   `summary()` and `reliability()`, references with DOI.

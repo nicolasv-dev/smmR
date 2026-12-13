@@ -19,16 +19,18 @@ test_that("logLik, AIC and BIC work for fitted semi-Markov models", {
   # the argument 'sequences' can be named or not
   expect_equal(logLik(est, sequences = seq5000), logLik(est))
   expect_equal(logLik(est, seq5000), logLik(est))
-  expect_equal(AIC(est, sequences = seq5000), AIC(est))
-  expect_equal(BIC(est, sequences = seq5000), BIC(est))
+  expect_equal(AIC(logLik(est, sequences = seq5000)), AIC(est))
+  expect_equal(BIC(logLik(est, sequences = seq5000)), BIC(est))
 })
 
 
 test_that("logLik, AIC and BIC work for specified models", {
   ll <- logLik(smmspec, sequences = seq5000)
   expect_true(is.finite(ll))
-  expect_equal(AIC(smmspec, sequences = seq5000), -2 * as.numeric(ll) + 2 * get.Kpar(smmspec))
+  expect_equal(AIC(ll), -2 * as.numeric(ll) + 2 * get.Kpar(smmspec))
   expect_error(logLik(smmspec), "must be given")
+  # stats::AIC() cannot pass the sequences: explicit error message
+  expect_error(AIC(smmspec), "AIC\\(logLik\\(x, sequences = seqs\\)\\)")
 })
 
 
@@ -39,7 +41,7 @@ test_that("logLik, AIC and BIC work for Markov models", {
   em <- suppressMessages(fitmm(sequences = sq, states = states, k = 1))
   expect_equal(logLik(em, sequences = sq), logLik(em))
   expect_equal(AIC(em), -2 * as.numeric(logLik(em)) + 2 * get.Kpar(em))
-  expect_true(is.finite(BIC(mk, sequences = sq)))
+  expect_true(is.finite(BIC(logLik(mk, sequences = sq))))
 })
 
 
@@ -233,4 +235,40 @@ test_that("the initial distribution must sum to one", {
                "sum")
   expect_error(mm(states = c("a", "b"), init = c(0.7, 0.7), k = 1,
                   ptrans = matrix(c(0.9, 0.1, 0.3, 0.7), 2, byrow = TRUE)), "sum")
+})
+
+
+test_that("the S3 classes go from the most specific to the most general", {
+  expect_equal(class(smmspec), c("smmparametric", "smm"))
+  expect_equal(class(est), c("smmfit", "smmparametric", "smm"))
+  estnp <- suppressMessages(fitsmm(sequences = seq5000, states = states,
+                                   type.sojourn = "f"))
+  expect_equal(class(estnp), c("smmfit", "smmnonparametric", "smm"))
+  mk <- mm(states = states, init = rep(1/4, 4), k = 1,
+           ptrans = matrix(rep(1/4, 16), 4))
+  expect_equal(class(mk), "mm")
+  em <- suppressMessages(fitmm(sequences = simulate(mk, nsim = 500, seed = 1),
+                               states = states, k = 1))
+  expect_equal(class(em), c("mmfit", "mm"))
+})
+
+
+test_that("the accessors return the components of the models", {
+  expect_equal(get.states(smmspec), states)
+  expect_equal(get.type.sojourn(est), "f")
+  expect_equal(get.distr(smmspec), smmspec$distr)
+  expect_equal(get.param(est), est$param)
+  expect_equal(get.ptrans(est), est$ptrans)
+  expect_equal(get.init(est), est$init)
+  expect_equal(unname(rowSums(get.ptrans(est))), rep(1, 4))
+  estnp <- suppressMessages(fitsmm(sequences = seq5000, states = states,
+                                   type.sojourn = "f"))
+  expect_error(get.param(estnp), "non-parametric")
+  expect_equal(get.distr(estnp), estnp$distr)
+  mk <- mm(states = states, init = rep(1/4, 4), k = 1,
+           ptrans = matrix(rep(1/4, 16), 4))
+  expect_equal(get.ptrans(mk), mk$ptrans)
+  expect_equal(get.states(mk), states)
+  expect_error(get.type.sojourn(mk), "semi-Markov")
+  expect_error(get.ptrans(1:3), "must be an object")
 })

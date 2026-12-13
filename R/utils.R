@@ -287,7 +287,9 @@
 .checkSequences <- function(sequences, states) {
   
   if (is.null(sequences)) {
-    stop("The parameter 'sequences' must be given")
+    stop("The sequences must be given for a model specified by the user, ",
+         "e.g. logLik(x, sequences = seqs); the AIC and the BIC on these sequences ",
+         "are then AIC(logLik(x, sequences = seqs)) and BIC(logLik(x, sequences = seqs))")
   }
   
   if (!(is.list(sequences) && length(sequences) > 0 &&

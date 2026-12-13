@@ -30,8 +30,9 @@ Based on a model specification (an object of class \code{smm}), it is possible t
 \code{simulate.smm()};
 \item \strong{plot} conditional sojourn time distributions (method
 \code{plot.smm()});
-\item compute \strong{log-likelihood}, \strong{AIC} and \strong{BIC} criteria (methods
-\code{logLik()}, \code{AIC()}, \code{BIC()});
+\item compute the \strong{log-likelihood} (method \code{logLik()}, on any
+sequences) and the \strong{AIC} and \strong{BIC} criteria (functions \code{AIC()} and
+\code{BIC()} of \pkg{stats});
 \item compute \strong{reliability}, \strong{maintainability}, \strong{availability},
 \strong{failure rates} (methods \code{reliability()}, \code{maintainability()},
 \code{availability()}, \code{failureRate()}).
@@ -49,8 +50,9 @@ it is possible to:
 \code{simulate.smmfit()};
 \item \strong{plot} estimated conditional sojourn time distributions
 (method \code{plot.smmfit()});
-\item compute \strong{log-likelihood}, \strong{AIC} and \strong{BIC} criteria (methods
-\code{logLik()}, \code{AIC()}, \code{BIC()});
+\item compute the \strong{log-likelihood} (method \code{logLik()}, on any
+sequences) and the \strong{AIC} and \strong{BIC} criteria (functions \code{AIC()} and
+\code{BIC()} of \pkg{stats});
 \item compute estimated \strong{reliability}, \strong{maintainability},
 \strong{availability}, \strong{failure rates} and their \strong{confidence intervals}
 (methods \code{reliability()}, \code{maintainability()}, \code{availability()},

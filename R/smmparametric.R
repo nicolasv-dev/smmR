@@ -363,7 +363,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
       cens.end = cens.end
     )
   
-  class(ans) <- c("smm", "smmparametric")
+  class(ans) <- c("smmparametric", "smm")
   
   return(ans)
 }
@@ -761,54 +761,6 @@ get.Kpar.smmparametric <- function(x) {
 }
 
 
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class [smmparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.smmparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
-  
-}
-
-
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class [smmparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.smmparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Method to get the semi-Markov kernel \eqn{q}
@@ -924,6 +876,7 @@ logLik.smmparametric <- function(object, ...) {
 }
 
 
+#' @rdname plot.smm
 #' @export
 plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
   
@@ -1031,6 +984,7 @@ plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
 }
 
 
+#' @rdname simulate.smm
 #' @export
 simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   
