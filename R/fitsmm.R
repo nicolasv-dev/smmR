@@ -25,22 +25,24 @@
 #' the modeling of the sojourn time. With a Markov chain, the sojourn time 
 #' distribution is modeled by a Geometric distribution (in discrete time). 
 #' With a semi-Markov chain, the sojourn time can be any arbitrary distribution.
-#' In this package, the available distribution for a semi-Markov model are :
+#' In this package, the available distributions for the sojourn times of a
+#' semi-Markov model are distributions on \eqn{\{1, 2, \ldots\}} (a sojourn
+#' time is at least 1); the Poisson and negative binomial distributions are
+#' shifted by 1:
 #'  \itemize{
-#'    \item Uniform: \eqn{f(x) = \frac{1}{n}} for \eqn{1 \le x \le n}. \eqn{n} is the parameter;
-#'    \item Geometric: \eqn{f(x) = \theta (1-\theta)^{x - 1}} for \eqn{x = 1, 2,\ldots,n}, \eqn{0 < \theta < 1}, \eqn{\theta} is the probability of success.
-#'      \eqn{\theta} is the parameter;
-#'    \item Poisson: \eqn{f(x) = \frac{\lambda^x exp(-\lambda)}{x!}} for \eqn{x = 0, 1, 2,\ldots,n}, with \eqn{\lambda > 0}.
-#'      \eqn{\lambda} is the parameter;
-#'    \item Discrete Weibull of type 1: \eqn{f(x)=q^{(x-1)^{\beta}}-q^{x^{\beta}}}, \eqn{x = 1, 2,\ldots,n}, 
-#'      with \eqn{0 < q < 1}, the first parameter and \eqn{\beta > 0} the second parameter.
-#'      \eqn{(q, \beta)} are the parameters;
-#'    \item Negative binomial: \eqn{f(x)=\frac{\Gamma(x+\alpha)}{\Gamma(\alpha) x!} p^{\alpha} (1 - p)^x}, 
-#'      for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{\Gamma} is the Gamma function, 
-#'      \eqn{\alpha} is the parameter of overdispersion and \eqn{p} is the 
-#'      probability of success, \eqn{0 < p < 1}. \eqn{(\alpha, p)} are the parameters;
+#'    \item Uniform (`"unif"`): \eqn{f(k) = 1/n} for \eqn{k = 1, \ldots, n}; \eqn{n} is the parameter;
+#'    \item Geometric (`"geom"`): \eqn{f(k) = \theta (1-\theta)^{k - 1}} for \eqn{k = 1, 2, \ldots},
+#'      with \eqn{0 < \theta < 1}, the probability of success, as parameter;
+#'    \item Poisson (`"pois"`), shifted: \eqn{f(k) = \frac{\lambda^{k-1} \exp(-\lambda)}{(k-1)!}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{\lambda > 0} as parameter (the mean sojourn time is \eqn{\lambda + 1});
+#'    \item Discrete Weibull of type 1 (`"dweibull"`): \eqn{f(k) = q^{(k-1)^{\beta}} - q^{k^{\beta}}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{0 < q < 1} the first parameter and \eqn{\beta > 0} the second parameter;
+#'    \item Negative binomial (`"nbinom"`), shifted: \eqn{f(k) = \frac{\Gamma(k - 1 + \alpha)}{\Gamma(\alpha) (k - 1)!} p^{\alpha} (1 - p)^{k - 1}}
+#'      for \eqn{k = 1, 2, \ldots}, where \eqn{\Gamma} is the Gamma function, \eqn{\alpha > 0} is the
+#'      parameter of overdispersion and \eqn{0 < p < 1} the probability of success; \eqn{(\alpha, p)} are the parameters;
 #'    \item Non-parametric.
 #'  }
+#'  Other distributions can be declared with [smmDistribution].
 #'  
 #'  
 #' We define :
@@ -57,19 +59,23 @@
 #' The maximum likelihood estimation of the transition matrix of the embedded 
 #' Markov chain is \eqn{\widehat{p_{trans}}(i,j) = \frac{N_{ij}}{N_{i.}}}.
 #' 
-#' Five methods are proposed for the estimation of the initial distribution :
+#' Four methods are proposed for the estimation of the initial distribution
+#' (it can also be given by the user, see the argument `init.estim`):
 #' \describe{
 #'   \item{Maximum Likelihood Estimator: }{The Maximum Likelihood Estimator 
 #'     for the initial distribution. The formula is: 
 #'     \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where \eqn{Nstart_i} is 
-#'     the number of occurrences of the word \eqn{i} (of length \eqn{k}) at 
-#'     the beginning of each sequence and \eqn{L} is the number of sequences. 
+#'     the number of sequences starting in the state \eqn{i} and \eqn{L} is
+#'     the number of sequences. 
 #'     This estimator is reliable when the number of sequences \eqn{L} is high.}
 #'   \item{Limit (stationary) distribution: }{The limit (stationary) 
 #'     distribution of the semi-Markov chain is used as a surrogate of the 
 #'     initial distribution.}
 #'   \item{Frequencies of each state: }{The initial distribution is replaced 
-#'     by taking the frequencies of each state in the sequences.}
+#'     by the proportions of the sojourns spent in each state,
+#'     \eqn{N_{i.} / N}, where \eqn{N_{i.}} is the number of complete
+#'     sojourns in the state \eqn{i} and \eqn{N} the total number of
+#'     complete sojourns.}
 #'   \item{Uniform distribution: }{The initial probability of each state is 
 #'     equal to \eqn{1 / s}, with \eqn{s}, the number of states.}
 #'  }
@@ -107,6 +113,52 @@
 #' must be equal to `TRUE` and/or `cens.end` must be equal to `TRUE`. 
 #' All the sequences must be censored in the same way.
 #' 
+#' **Likelihood.** The complete sojourns (followed by an observed jump)
+#' contribute \eqn{p_{ij} f_{ij}(k)}. With `cens.beg = TRUE`, the first
+#' sojourn of each sequence, observed on \eqn{L} time points and followed by
+#' a jump to \eqn{j}, contributes \eqn{p_{ij} P(X_{ij} \ge L)}: its length is
+#' only bounded below. This is an approximation: the exact contribution would
+#' depend on the unobserved time already spent in the state before the
+#' beginning of the observation. With `cens.end = TRUE`, the last sojourn of
+#' each sequence, observed on \eqn{L} time points, contributes
+#' \eqn{\sum_j p_{ij} P(X_{ij} \ge L)}, which is exact (Barbu and Limnios,
+#' 2008, Section 4.1). Without censoring at the end, the last sojourn is not
+#' used. The function [logLik][logLik.smm] computes this log-likelihood.
+#' 
+#' **Non-parametric estimation.** The estimators are maximum likelihood
+#' estimators, except for the type `"fj"` censored at the end:
+#' \itemize{
+#'   \item without censoring at the end (`cens.end = FALSE`), and for the
+#'     types `"fi"` and `"f"` with censoring at the end: the log-likelihood
+#'     splits into a term for the transition matrix, estimated by
+#'     \eqn{N_{ij} / N_{i}}, and a term for each sojourn time distribution,
+#'     estimated by a Kaplan-Meier estimator. Without censoring, the
+#'     Kaplan-Meier estimator is the empirical distribution of the complete
+#'     sojourns (direct estimation, Barbu and Limnios, 2008), whatever the
+#'     number of sequences;
+#'   \item for the types `"fij"` and `"fj"` censored at the end only, the
+#'     estimation is based on the couple Markov chain (state, backward
+#'     recurrence time) (Trevezas and Limnios, 2011), which gives the maximum
+#'     likelihood estimator for the type `"fij"`; for the type `"fj"`, the
+#'     sojourn time distributions are deduced from the estimated kernel of
+#'     the type `"fij"` (approximation);
+#'   \item the types `"fij"` and `"fj"` censored at the beginning and at the
+#'     end are not implemented (non-parametric case).
+#' }
+#' In the Kaplan-Meier estimators, when the longest sojourn observed in a
+#' state is censored and longer than all the complete sojourns, the mass left
+#' beyond the last complete sojourn is put at the length of this censored
+#' sojourn (Efron's convention); the estimator is then a maximum likelihood
+#' estimator.
+#' 
+#' The asymptotic variances of the non-parametric estimators (kernel
+#' `get.kernel(var = TRUE)` and confidence intervals of the reliability
+#' indicators) are those of the estimation without censoring (Barbu and
+#' Limnios, 2008); with censoring, they are approximations. For a parametric
+#' model, the confidence intervals of the reliability indicators also use
+#' these non-parametric asymptotic variances: they do not take the parametric
+#' form of the model into account.
+#' 
 #' @param sequences A list of vectors representing the sequences.
 #' @param states Vector of state space (of length s).
 #' @param type.sojourn Type of sojourn time (for more explanations, see Details).
@@ -121,7 +173,9 @@
 #'   }
 #'   
 #'   The distributions to be used in `distr` must be one of `"unif"`, `"geom"`, 
-#'   `"pois"`, `"dweibull"`, `"nbinom"`.
+#'   `"pois"`, `"dweibull"`, `"nbinom"`, or a distribution declared by the
+#'   user with [smmDistribution] (estimated by numerical maximization of the
+#'   likelihood).
 #' @param init.estim Optional. `init.estim` gives the method used to estimate 
 #'   the initial distribution. The following methods are proposed:
 #'   \itemize{
@@ -130,14 +184,16 @@
 #'     \item `init.estim = "limit"`: the initial distribution is replaced by 
 #'       the limit (stationary) distribution of the semi-Markov chain;
 #'     \item `init.estim = "freq"`: the initial distribution is replaced by 
-#'       the frequencies of each state in the sequences;
+#'       the proportions of the sojourns spent in each state (see Details);
 #'     \item `init.estim = "unif"`: the initial probability of each state is 
-#'       equal to \eqn{1 / s}, with \eqn{s} the number of states.
+#'       equal to \eqn{1 / s}, with \eqn{s} the number of states;
+#'     \item a vector of length \eqn{s}: the initial distribution given by
+#'       the user.
 #'   }
 #' @param cens.beg Optional. A logical value indicating whether or not 
-#'   sequences are censored at the beginning. The censoring at the beginning
-#'   is only available for the parametric estimation (`distr` different from
-#'   `"nonparametric"`).
+#'   sequences are censored at the beginning. In the non-parametric case, it
+#'   is not available for the types `"fij"` and `"fj"` together with
+#'   `cens.end = TRUE` (see Details).
 #' @param cens.end Optional. A logical value indicating whether or not 
 #'   sequences are censored at the end.
 #' @return Returns an object of S3 class `smmfit` (inheriting from the S3 
@@ -164,6 +220,10 @@
 #' V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov 
 #' Models Toward Applications - Their Use in Reliability and DNA Analysis. 
 #' New York: Lecture Notes in Statistics, vol. 191, Springer.
+#' 
+#' S. Trevezas, N. Limnios. (2011). Exact MLE and asymptotic properties for
+#' nonparametric semi-Markov models. Journal of Nonparametric Statistics,
+#' 23(3), 719-739. \doi{10.1080/10485252.2011.555543}
 #' 
 #' @export
 #' 
@@ -230,12 +290,21 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   
   sequences <- .asSequences(sequences) # factors -> character vectors
 
-  if (!(is.list(sequences) && all(sapply(sequences, function(x) is.vector(x) && (is.character(x) || is.numeric(x)))))) {
-    stop("The parameter 'sequences' should be a list of vectors")
+  if (!(is.list(sequences) && length(sequences) > 0 &&
+        all(sapply(sequences, function(x) is.vector(x) && length(x) > 0 && (is.character(x) || is.numeric(x)))))) {
+    stop("The parameter 'sequences' should be a non-empty list of non-empty vectors")
+  }
+  
+  if (!(is.vector(states) && length(states) >= 2 && !anyNA(states) && !anyDuplicated(states))) {
+    stop("'states' must be a vector of at least two distinct states")
   }
   
   if (!all(unique(unlist(sequences)) %in% states)) {
     stop("Some states in the list of observed sequences 'sequences' are not in the state space 'states'")
+  }
+  
+  if (!(isTRUE(cens.beg) || isFALSE(cens.beg)) || !(isTRUE(cens.end) || isFALSE(cens.end))) {
+    stop("'cens.beg' and 'cens.end' must be TRUE or FALSE")
   }
   
   #############################
@@ -252,7 +321,7 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   
   if (!all(is.vector(distr), length(distr) == 1, distr == "nonparametric")) {
     
-    distrib.vec <- c("unif", "geom", "pois", "dweibull", "nbinom", NA)
+    distrib.vec <- c(.distributionNames(), NA)
     if (!all(distr %in% distrib.vec)) {
       stop("The specified distributions must be either ", paste(distrib.vec, collapse = ", "), 
            ".\n Incorrect distribution(s) found in 'distr': ", paste(as.character(distr)[!(distr %in% distrib.vec)], collapse = ", "))
@@ -305,29 +374,24 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   
   processes <- processesSemiMarkov(sequences = sequences, states = states, verbose = TRUE)
   
+  if (any(processes$counting$Ni == 0)) {
+    stop("No transition is observed from the state(s) \"",
+         paste0(states[processes$counting$Ni == 0], collapse = "\", \""),
+         "\": the transition matrix cannot be estimated (remove these states from 'states')")
+  }
+  
   if (all(length(distr) == 1, distr == "nonparametric")) {
     
-    if (!(cens.beg)) {
-      
-      if (processes$L > 1) {# If more than one sequence, use the estimation based on a couple Markov chain
-        smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
-      } else {
-        if (!cens.end) {
-          smm <- .fit.nonparam.nocensoring(processes = processes, type.sojourn = type.sojourn, init.estim = init.estim, cens.beg = cens.beg)
-        } else {
-          smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
-        }
-      }
-      
+    # Estimators (see Details): N_ij / N_i and Kaplan-Meier estimators when
+    # the log-likelihood factorizes, couple Markov chain otherwise
+    if (!cens.end || type.sojourn %in% c("fi", "f")) {
+      smm <- .fit.nonparam.nocensoring(processes = processes, type.sojourn = type.sojourn, init.estim = init.estim, cens.beg = cens.beg, cens.end = cens.end)
+    } else if (!cens.beg) {
+      smm <- .fit.nonparam.couplemarkovchain(processes = processes, states = states, type.sojourn = type.sojourn, init.estim = init.estim, cens.end = cens.end)
     } else {
-      
-      if (!cens.end) {
-        stop("fitsmm not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = FALSE'")
-      } else {
-        stop("fitsmm not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = TRUE'")
-      }
-      
+      stop("fitsmm is not implemented in the case 'distr = \"nonparametric\"', 'cens.beg = TRUE', 'cens.end = TRUE' for the types \"fij\" and \"fj\"")
     }
+    
   } else {
     smm <- .fit.param(processes = processes, states = states, type.sojourn = type.sojourn, distr = distr, init.estim = init.estim, cens.end = cens.end, cens.beg = cens.beg)
   }

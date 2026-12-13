@@ -24,8 +24,9 @@
 #'     `simulate.smm()`;
 #'   \item **plot** conditional sojourn time distributions (method 
 #'     `plot.smm()`);
-#'   \item compute **log-likelihood**, **AIC** and **BIC** criteria (methods 
-#'     `logLik()`, `AIC()`, `BIC()`);
+#'   \item compute the **log-likelihood** (method `logLik()`, on any
+#'     sequences) and the **AIC** and **BIC** criteria (functions `AIC()` and
+#'     `BIC()` of \pkg{stats});
 #'   \item compute **reliability**, **maintainability**, **availability**, 
 #'     **failure rates** (methods `reliability()`, `maintainability()`, 
 #'     `availability()`, `failureRate()`).
@@ -43,8 +44,9 @@
 #'     `simulate.smmfit()`;
 #'   \item **plot** estimated conditional sojourn time distributions 
 #'     (method `plot.smmfit()`);
-#'   \item compute **log-likelihood**, **AIC** and **BIC** criteria (methods 
-#'     `logLik()`, `AIC()`, `BIC()`);
+#'   \item compute the **log-likelihood** (method `logLik()`, on any
+#'     sequences) and the **AIC** and **BIC** criteria (functions `AIC()` and
+#'     `BIC()` of \pkg{stats});
 #'   \item compute estimated **reliability**, **maintainability**, 
 #'     **availability**, **failure rates** and their **confidence intervals** 
 #'     (methods `reliability()`, `maintainability()`, `availability()`, 
@@ -162,7 +164,7 @@
 #' 
 #' I. Votsi & A. Brouste (2019) Confidence interval for the mean time to 
 #' failure in semi-Markov models: an application to wind energy production, 
-#' Journal of Applied Statistics, 46:10, 1756-1773.
+#' Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566449}
 #' 
 #' 
 #' 
@@ -175,7 +177,7 @@
 #' @useDynLib smmR, .registration = TRUE
 ## usethis namespace: end
 ## usethis namespace: start
-#' @importFrom stats logLik AIC BIC
+#' @importFrom stats logLik AIC BIC anova
 #' @importFrom Rcpp sourceCpp
 ## usethis namespace: end
 "_PACKAGE"

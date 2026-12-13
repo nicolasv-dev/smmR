@@ -32,7 +32,7 @@
     if ((distr[1] == "unif") && (distr[2] == "unif")) {
       
       for (j in 1:s) {
-        param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+        param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
       }
       
       ##########################################################
@@ -42,7 +42,7 @@
       
       for (j in 1:s) {
         if (distr[j] == "unif") {
-          param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+          param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
         } else {
           
           if (cens.beg) {
@@ -327,7 +327,7 @@
           param[j, 1] <- mle$par[skipindex]
           skipindex <- skipindex + 1
         } else if (distr[j] == "unif") {
-          param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+          param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
         }
       }
       
@@ -342,7 +342,7 @@
       
       logLik <- function(par) {
         
-        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
         parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
         
         # Let's rebuild the transition matrix puv
@@ -396,7 +396,7 @@
       
       logLik <- function(par) {
         
-        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
         parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
         
         # Let's rebuild the transition matrix puv
@@ -511,7 +511,7 @@
       )
     
     # Rebuild parameters
-    parpuv <- matrix(mle$par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+    parpuv <- matrix(mle$par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
     parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
     
     ptrans <- matrix(data = 0, nrow = s, ncol = s)
@@ -528,7 +528,7 @@
         param[j, 1] <- mle$par[skipindex]
         skipindex <- skipindex + 1
       } else if (distr[j] == "unif") {
-        param[j, ] <- .fit.param.fj.unif(counting, j, kmax)
+        param[j, ] <- .fit.param.fj.unif(counting, j, kmax, if (cens.beg) counting$Nbjk[j, ])
       }
     }
     

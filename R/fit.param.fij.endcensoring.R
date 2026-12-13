@@ -415,7 +415,7 @@
           param[j, 1] <- mle$par[skipindex]
           skipindex <- skipindex + 1
         } else if (distr[i, j] == "unif") {
-          param[j, ] <- .fit.param.fij.unif(counting, i, j, kmax)
+          param[j, ] <- .fit.param.fij.unif(counting, i, j, kmax, if (cens.beg) counting$Nbijk[i, j, ])
         }
       }
     }

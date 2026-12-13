@@ -1,8 +1,8 @@
 Type: Package
 Package: smmR
 Title: Simulation, Estimation and Reliability of Semi-Markov Models
-Version: 1.0.7.9000
-Date: 2026-12-01
+Version: 1.1.0
+Date: 2026-12-13
 Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
     comment = c(ORCID = "0000-0002-0840-016X")),
     person("Florian", "Lecocq", role = c("aut")),
@@ -14,19 +14,23 @@ Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
 Description: Performs parametric and non-parametric estimation and simulation 
     for multi-state discrete-time semi-Markov processes. For the parametric 
     estimation, several discrete distributions are considered for the sojourn 
-    times: Uniform, Geometric, Poisson, Discrete Weibull and Negative Binomial.
-    The non-parametric estimation concerns the sojourn time distributions, 
-    where no assumptions are done on the shape of distributions. Moreover, the 
-    estimation can be done on the basis of one or several sample paths, with or
-    without censoring at the beginning or/and at the end of the sample paths. 
-    Reliability indicators such as reliability, maintainability, availability, 
-    BMP-failure rate, RG-failure rate, mean time to failure and mean time to 
-    repair are available as well. The implemented methods are described in 
-    Barbu, V.S., Limnios, N. (2008) <doi:10.1007/978-0-387-73173-5>, 
-    Barbu, V.S., Limnios, N. (2006) <doi:10.1080/10485250701261913> and 
-    Trevezas, S., Limnios, N. (2011) <doi:10.1080/10485252.2011.555543>.
-    Estimation and simulation of discrete-time k-th order Markov chains are 
-    also considered.
+    times: Uniform, Geometric, Poisson, Discrete Weibull and Negative Binomial;
+    other distributions can be declared by the user. The non-parametric 
+    estimation concerns the sojourn time distributions, where no assumptions 
+    are done on the shape of distributions. Moreover, the estimation can be 
+    done on the basis of one or several sample paths, with or without 
+    censoring at the beginning or/and at the end of the sample paths. The 
+    fitted models have the usual methods of 'R' (print(), summary(), coef(), 
+    vcov(), confint(), logLik(), anova(), simulate()). Reliability indicators 
+    such as reliability, maintainability, availability, BMP-failure rate, 
+    RG-failure rate, mean time to failure and mean time to repair are 
+    available as well, with asymptotic confidence intervals. The implemented 
+    methods are described in Barbu, V.S., Limnios, N. (2008) 
+    <doi:10.1007/978-0-387-73173-5>, Barbu, V.S., Limnios, N. (2006) 
+    <doi:10.1080/10485250701261913>, Trevezas, S., Limnios, N. (2011) 
+    <doi:10.1080/10485252.2011.555543> and Votsi, I., Brouste, A. (2019) 
+    <doi:10.1080/02664763.2019.1566449>. Estimation and simulation of 
+    discrete-time k-th order Markov chains are also considered.
 URL: https://plmlab.math.cnrs.fr/lmrs/statistique/smmR,
     https://github.com/nicolasv-dev/smmR,
     https://lmrs.pages.math.cnrs.fr/statistique/smmR
@@ -48,7 +52,7 @@ LinkingTo:
 VignetteBuilder: knitr
 Encoding: UTF-8
 LazyData: true
-Depends: R (>= 2.10)
+Depends: R (>= 3.5.0)
 Roxygen: list(markdown = TRUE, roclets = c("namespace", "rd", "roxytest::testthat_roclet"))
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0

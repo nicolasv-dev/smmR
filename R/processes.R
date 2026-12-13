@@ -111,7 +111,9 @@ processesMarkov <- function(sequences, states, k, verbose = TRUE) {
     
     # Verify the existence of all states
     if (length(which(Ni == 0)) > 0) {
-      warning("Missing observed states: \"", paste0(states[which(Ni == 0)]), "\"")
+      w <- if (k == 1) states else words(length = k, alphabet = states)
+      warning("Missing observed ", if (k == 1) "states" else "words", ": \"",
+              paste0(w[which(Ni == 0)], collapse = "\", \""), "\"")
     }
     
   }
@@ -135,4 +137,63 @@ processesMarkov <- function(sequences, states, k, verbose = TRUE) {
   class(ans) <- "processesMarkov"
   
   return(ans)
+}
+
+
+#' Counts used by the likelihood of the censored semi-Markov models
+#' 
+#' @description Prepares the counts of the sojourn times for the
+#'   log-likelihood of a censored model, written with the survival functions
+#'   \eqn{P(X > k)}:
+#'   - a censored sojourn time observed on \eqn{L} time points satisfies
+#'     \eqn{X \geq L}, i.e. \eqn{X > L - 1}: the counts of the censored
+#'     sojourn times are shifted by one (the censored sojourn times of length
+#'     1, which contribute \eqn{P(X \geq 1) = 1}, are dropped);
+#'   - with censoring at the beginning (`cens.beg = TRUE`), the first sojourn
+#'     time of each sequence is censored: it is removed from the counts of the
+#'     complete sojourn times (its transition, observed, is kept in `Nij`).
+#' 
+#' @param counting The counts given by `getCountingProcesses()`.
+#' @param cens.beg Logical: censoring at the beginning.
+#' @return The counts `counting`, modified.
+#' 
+#' @noRd
+#' 
+.censoringCounts <- function(counting, cens.beg) {
+  
+  if (isTRUE(attr(counting, "censoring"))) {
+    return(counting)
+  }
+  
+  shift <- function(a) {
+    d <- dim(a)
+    if (is.null(d)) {
+      return(c(a[-1], 0))
+    }
+    k <- d[length(d)]
+    b <- array(0, d)
+    if (k > 1) {
+      if (length(d) == 2) {
+        b[, 1:(k - 1)] <- a[, 2:k]
+      } else {
+        b[, , 1:(k - 1)] <- a[, , 2:k]
+      }
+    }
+    b
+  }
+  
+  if (cens.beg) {
+    counting$Nijk <- counting$Nijk - counting$Nbijk
+    counting$Nik <- counting$Nik - counting$Nbik
+    counting$Njk <- counting$Njk - counting$Nbjk
+    counting$Nk <- counting$Nk - counting$Nbk
+  }
+  
+  for (nm in c("Nbijk", "Nbik", "Nbjk", "Nbk", "Neik", "Nek", "Nebik", "Nebk")) {
+    counting[[nm]] <- shift(counting[[nm]])
+  }
+  
+  attr(counting, "censoring") <- TRUE
+  
+  return(counting)
 }

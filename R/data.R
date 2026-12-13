@@ -23,7 +23,9 @@
 #' @source Météo-France, Données climatologiques de base - quotidiennes,
 #'   <https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes/>
 #'   (file `Q_76_previous-1950-2024_RR-T-Vent.csv.gz`, field `RR`), Licence
-#'   Ouverte / Open Licence 2.0 (Etalab), accessed on 28 November 2026.
+#'   Ouverte / Open Licence 2.0 (Etalab), accessed on 28 November 2026. The
+#'   data set is built from this file by the script `data-raw/rouenRain.R`
+#'   of the source repository of the package.
 #'
 #' @examples
 #' # Summers (June to August) coded as dry ("D", less than 1 mm),
@@ -45,6 +47,10 @@
 #'                   distr = c("dweibull", "geom", "geom"),
 #'                   cens.beg = TRUE, cens.end = TRUE)
 #' c(geometric = AIC(geometric), weibull = AIC(weibull))
+#'
+#' # Likelihood ratio test: the geometric distribution is the discrete
+#' # Weibull distribution with beta = 1
+#' anova(geometric, weibull)
 #'
 #' # Mean length of a summer dry spell, with a confidence interval
 #' mttf(weibull, upstates = "D")

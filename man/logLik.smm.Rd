@@ -3,39 +3,17 @@
 \name{logLik.smm}
 \alias{logLik.smm}
 \alias{logLik.smmfit}
-\alias{AIC.smmfit}
-\alias{BIC.smmfit}
 \alias{logLik.smmparametric}
-\alias{AIC.smmparametric}
-\alias{BIC.smmparametric}
 \alias{logLik.smmnonparametric}
-\alias{AIC.smmnonparametric}
-\alias{BIC.smmnonparametric}
 \alias{logLik.mm}
-\alias{AIC.mm}
-\alias{BIC.mm}
 \alias{logLik.mmfit}
-\alias{AIC.mmfit}
-\alias{BIC.mmfit}
-\title{Log-likelihood, AIC and BIC of a Markov or semi-Markov model}
+\title{Log-likelihood of a Markov or semi-Markov model}
 \usage{
 \method{logLik}{smmparametric}(object, ...)
 \method{logLik}{smmnonparametric}(object, ...)
 \method{logLik}{smmfit}(object, ...)
 \method{logLik}{mm}(object, ...)
 \method{logLik}{mmfit}(object, ...)
-
-\method{AIC}{smmparametric}(object, ...)
-\method{AIC}{smmnonparametric}(object, ...)
-\method{AIC}{smmfit}(object, ...)
-\method{AIC}{mm}(object, ...)
-\method{AIC}{mmfit}(object, ...)
-
-\method{BIC}{smmparametric}(object, ...)
-\method{BIC}{smmnonparametric}(object, ...)
-\method{BIC}{smmfit}(object, ...)
-\method{BIC}{mm}(object, ...)
-\method{BIC}{mmfit}(object, ...)
 }
 \arguments{
 \item{object}{An object of S3 class \code{mm}, \code{mmfit}, \code{smm}
@@ -47,13 +25,16 @@ sequences for which the log-likelihood is computed (named
 models specified by the user, optional for the fitted models.}
 }
 \value{
-A numeric value: the log-likelihood, the AIC or the BIC.
+An object of class \code{"logLik"}: the value of the log-likelihood,
+with the attributes \code{df} (number of parameters) and \code{nobs} (total length
+of the sequences).
 }
 \description{
-Methods of the generic functions \link[stats:logLik]{stats::logLik},
-\link[stats:AIC]{stats::AIC} and \link[stats:BIC]{stats::BIC} for the Markov and semi-Markov models of
-the package: models specified by the user (\link{mm}, \link{smmparametric},
-\link{smmnonparametric}) and fitted models (\link{fitmm}, \link{fitsmm}).
+Methods of the generic function \link[stats:logLik]{stats::logLik} for the
+Markov and semi-Markov models of the package: models specified by the
+user (\link{mm}, \link{smmparametric}, \link{smmnonparametric}) and fitted models
+(\link{fitmm}, \link{fitsmm}). The value is an object of class \code{"logLik"}, so that
+the functions \link[stats:AIC]{stats::AIC} and \link[stats:BIC]{stats::BIC} apply to it.
 }
 \details{
 Notation (see \link{smmR-package} for the complete description of the models):
@@ -62,20 +43,50 @@ the model (see \link{get.Kpar}), \eqn{n} the total length of the sequences and
 \eqn{s = \textrm{card}(E)}{s = card(E)}.
 
 The log-likelihood \eqn{\log \mathcal{L}}{log L} is computed on
-the sequences given in the argument \code{sequences}. For a fitted model
-(class \code{mmfit} or \code{smmfit}), this argument is optional: by default, the
-value computed at the estimation, on the sequences used for the
-estimation, is returned. The information criteria are
+the sequences given in the argument \code{sequences}, which can be any
+sequences on the state space of the model (for instance new sequences,
+to validate a model). For a fitted model (class \code{mmfit} or \code{smmfit}),
+this argument is optional: by default, the value computed at the
+estimation, on the sequences used for the estimation, is returned.
+
+The value is an object of class \code{"logLik"} with the attributes \code{df}
+(the number \eqn{K} of parameters) and \code{nobs} (the total length
+\eqn{n} of the sequences). The functions \link[stats:AIC]{stats::AIC} and \link[stats:BIC]{stats::BIC}
+therefore apply directly to a fitted model, \code{AIC(fit)} and \code{BIC(fit)},
+and to any log-likelihood, \code{AIC(logLik(x, sequences = seqs))}. Note
+that \code{AIC(x, sequences = seqs)} is not possible: \link[stats:AIC]{stats::AIC} takes its
+further arguments as other fitted models, so that \code{seqs} would be taken
+for a model (error "no applicable method for 'logLik' applied to an
+object of class "list""). The
+information criteria are
 \deqn{AIC = -2 \log \mathcal{L} + 2 K, \qquad BIC = -2 \log \mathcal{L} + \log(n)\, K,}{AIC = -2 log L + 2 K,  BIC = -2 log L + log(n) K,}
 where \eqn{K} is the number of parameters of the model (see \link{get.Kpar})
 and \eqn{n} the total length of the sequences.
 
-For a non-parametric model censored at the end (\code{cens.end = TRUE}), the
-log-likelihood is the one of the Markov chain (state, backward recurrence
-time) (Barbu and Limnios, 2008, Proposition 6.1, p. 137). It is \code{-Inf} if
-the model gives a probability 0 to an observed sojourn time, for instance
-when the last, censored, sojourn time of a sequence is longer than all the
-complete sojourn times used to estimate the model.
+For the censored models (\code{cens.beg = TRUE} and/or \code{cens.end = TRUE}),
+the contributions of the censored sojourns are given in the Details of
+\link{fitsmm}. With censoring at the end, the log-likelihood is also the one
+of the Markov chain (state, backward recurrence time) (Barbu and Limnios,
+2008, Proposition 6.1, p. 137). For a non-parametric model censored at
+the end, it is \code{-Inf} if
+the model gives a probability 0 to an observed sojourn time. This cannot
+happen for a model fitted by \link{fitsmm} on the same sequences: when the
+longest sojourn observed in a state is censored, the estimator puts the
+mass left by the Kaplan-Meier estimator at its length (see \link{fitsmm}).
+
+For a non-parametric model (censored or not), the sojourn time
+distributions are given on \eqn{\{1, \dots, k_{max}\}}{{1, ..., kmax}}
+and have the probability 0 after \eqn{k_{max}}{kmax}. The sequences may
+have a longest sojourn time different from the \eqn{k_{max}}{kmax} of the
+model. When an observed sojourn time is longer than the
+\eqn{k_{max}}{kmax} of the model, the likelihood is 0: the log-likelihood
+is \code{-Inf}, with a warning.
+
+More generally, for all the models, the log-likelihood is \code{-Inf} as soon
+as an observed event (initial state, transition, sojourn time, censored
+sojourn time) has the probability 0 under the model. For a
+non-parametric model fitted on few sequences and evaluated on new ones,
+this is frequent.
 }
 \examples{
 states <- c("a", "c", "g", "t")
@@ -89,14 +100,19 @@ seqs <- simulate(x, nsim = 5000, seed = 150)
 est <- fitsmm(sequences = seqs, states = states, type.sojourn = "f",
               distr = "pois")
 
-# Fitted model: value at the estimation
+# Fitted model: value at the estimation, and information criteria
 logLik(est)
 AIC(est)
 BIC(est)
 
 # Model specified by the user: the sequences must be given
-logLik(x, sequences = seqs)
-AIC(x, sequences = seqs)
+ll <- logLik(x, sequences = seqs)
+ll
+AIC(ll)
+
+# Fitted model evaluated on new sequences (validation)
+newseqs <- simulate(x, nsim = 2000, seed = 151)
+logLik(est, sequences = newseqs)
 
 }
 \references{

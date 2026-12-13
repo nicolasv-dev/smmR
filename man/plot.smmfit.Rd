@@ -10,11 +10,11 @@
 \item{x}{An object of class \code{smmfit} (inheriting from the S3 classes
 \code{smm}, \link{smmnonparametric} or \link{smmparametric}).}
 
-\item{i}{An element of the state space vector \code{x$states} giving the current
+\item{i}{An element of the state space vector \code{get.states(x)} giving the current
 state in the following cases: \code{type.sojourn = "fij"} or \code{type.sojourn = "fi"},
 otherwise, \code{i} is ignored.}
 
-\item{j}{An element of the state space vector \code{x$states} giving the next
+\item{j}{An element of the state space vector \code{get.states(x)} giving the next
 state in the following cases: \code{type.sojourn = "fij"} or \code{type.sojourn = "fj"},
 otherwise, \code{j} is ignored.}
 

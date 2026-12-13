@@ -30,8 +30,9 @@ Based on a model specification (an object of class \code{smm}), it is possible t
 \code{simulate.smm()};
 \item \strong{plot} conditional sojourn time distributions (method
 \code{plot.smm()});
-\item compute \strong{log-likelihood}, \strong{AIC} and \strong{BIC} criteria (methods
-\code{logLik()}, \code{AIC()}, \code{BIC()});
+\item compute the \strong{log-likelihood} (method \code{logLik()}, on any
+sequences) and the \strong{AIC} and \strong{BIC} criteria (functions \code{AIC()} and
+\code{BIC()} of \pkg{stats});
 \item compute \strong{reliability}, \strong{maintainability}, \strong{availability},
 \strong{failure rates} (methods \code{reliability()}, \code{maintainability()},
 \code{availability()}, \code{failureRate()}).
@@ -49,8 +50,9 @@ it is possible to:
 \code{simulate.smmfit()};
 \item \strong{plot} estimated conditional sojourn time distributions
 (method \code{plot.smmfit()});
-\item compute \strong{log-likelihood}, \strong{AIC} and \strong{BIC} criteria (methods
-\code{logLik()}, \code{AIC()}, \code{BIC()});
+\item compute the \strong{log-likelihood} (method \code{logLik()}, on any
+sequences) and the \strong{AIC} and \strong{BIC} criteria (functions \code{AIC()} and
+\code{BIC()} of \pkg{stats});
 \item compute estimated \strong{reliability}, \strong{maintainability},
 \strong{availability}, \strong{failure rates} and their \strong{confidence intervals}
 (methods \code{reliability()}, \code{maintainability()}, \code{availability()},
@@ -170,7 +172,7 @@ Microelectron. Reliabil., 32 (10), 1459-1473.
 
 I. Votsi & A. Brouste (2019) Confidence interval for the mean time to
 failure in semi-Markov models: an application to wind energy production,
-Journal of Applied Statistics, 46:10, 1756-1773.
+Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566449}
 }
 \seealso{
 Useful links:

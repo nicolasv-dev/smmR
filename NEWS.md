@@ -1,4 +1,173 @@
-# smmR (development version)
+# smmR 1.1.0
+
+## Breaking changes
+
+* The S3 classes now go from the most specific to the most general class: a
+  model specified by `smmparametric()` has the class
+  `c("smmparametric", "smm")` (instead of `c("smm", "smmparametric")`), and a
+  fitted model the class `c("smmfit", "smmparametric", "smm")` (same for the
+  non-parametric models). Code that tests the classes with `inherits()` or
+  the `is.*()` functions is not affected.
+
+* The methods `AIC()` and `BIC()` of the package are removed: `logLik()`
+  returns an object of class `"logLik"` (attributes `df` and `nobs`), so
+  that the functions `AIC()` and `BIC()` of the package stats apply to it.
+  `AIC(fit)` and `BIC(fit)` are unchanged for a fitted model. For a model
+  specified by the user, or for other sequences than those of the
+  estimation, write `AIC(logLik(x, sequences = seqs))` instead of
+  `AIC(x, sequences = seqs)`. The log-likelihood can still be computed on any
+  sequences, for any model, with `logLik(x, sequences = seqs)`.
+
+## New functions
+
+* Accessors to the components of the models: `get.states()`, `get.init()`,
+  `get.ptrans()`, `get.type.sojourn()`, `get.distr()` and `get.param()`
+  (help page `?accessors`), so that the internal structure of the objects
+  (`x$...`) no longer needs to be used.
+
+* Sojourn time distributions declared by the user: `smmDistribution()`
+  declares a distribution on {1, 2, ...} by its probability mass function,
+  the number (1 or 2), names and bounds of its parameters. It is then used by
+  name in `smmparametric()` and `fitsmm()`, like the built-in distributions:
+  checks of the parameters, simulation (discretized distribution), numerical
+  maximum likelihood estimation (with censoring, joint maximization for the
+  types `"fij"` and `"fj"` censored at the end), `coef()`, `vcov()`,
+  `summary()`. `smmDistribution()` without argument lists the available
+  distributions. Internally, the five built-in distributions are now
+  described in the same registry, which is used by all the functions of the
+  package (the results for the built-in distributions are unchanged).
+
+* `anova()` methods for the fitted models (`smmfit`, `mmfit`): likelihood
+  ratio tests between nested models fitted on the same sequences, with their
+  AIC and BIC (for instance geometric against discrete Weibull sojourn times,
+  or Markov chains of orders 1 and 2).
+
+## New features
+
+* Non-parametric estimation censored at the beginning (`cens.beg = TRUE`):
+  Kaplan-Meier estimators for the four types of sojourn times, and for the
+  types `"fi"` and `"f"` also with `cens.end = TRUE`. The types `"fij"` and
+  `"fj"` censored at the beginning and at the end remain not implemented in
+  the non-parametric case.
+
+## Bug fixes
+
+* Log-likelihood of the censored semi-Markov models (`logLik()`, `AIC()`,
+  `BIC()`, `anova()`, `summary()`, `vcov()` and the estimation), rewritten
+  in one function shared by the parametric and the non-parametric models,
+  and checked against an independent computation for the four types of
+  sojourn times and the four combinations of censoring:
+  - a censored sojourn time observed on `L` time points contributed
+    `P(X > L)` instead of `P(X >= L)` (parametric models);
+  - with `cens.beg = TRUE`, the first sojourn of each sequence was counted
+    twice, as a complete sojourn (`f(L)`) and as a censored one (parametric
+    models);
+  - types `"fij"` and `"fj"` censored at the end: the contribution of the
+    last sojourn was wrong in the value returned by `logLik()` (and in the
+    numerical estimation of the distributions declared by
+    `smmDistribution()`).
+
+  The parametric estimates with censoring change accordingly (for instance
+  on the summers of `rouenRain`, the likelihood ratio statistic of the
+  discrete Weibull against the geometric distribution is 31.84 instead of
+  32.36); they are now maximum likelihood estimators.
+
+* Uniform distribution: the estimation now takes the censored sojourn times
+  into account, and without censoring the estimator of the type `"f"` is the
+  longest complete sojourn time (it was the longest sojourn time, the
+  unused last sojourn included).
+
+* Non-parametric estimation (`fitsmm(distr = "nonparametric")`):
+  - several sequences without censoring: the estimation was based on the
+    couple Markov chain, which treats the last sojourn of each sequence as
+    censored, whereas `logLik()` computes the likelihood without censoring.
+    The direct (empirical) estimation is now used whatever the number of
+    sequences: it is the maximum likelihood estimator, as for one sequence;
+  - types `"fi"` and `"f"` censored at the end: Kaplan-Meier estimators of
+    the sojourn time distributions and `N_ij / N_i` for the transition
+    matrix, the maximum likelihood estimators (the couple Markov chain did
+    not give them for these types).
+
+* `availability()`: the sum over the initial states was restricted to the
+  up states, so that the availability was wrong when the initial
+  distribution gives a positive probability to a down state. It is now
+  `A(k) = sum_{i in E} alpha_i sum_{j in U} P_ij(k)` (Barbu and Limnios,
+  2008); the variance already used this formula.
+
+* `simulate()` of a Markov chain (`mm`, `mmfit`): for the orders `k >= 3`,
+  the row of the transition matrix was taken for a wrong word (the weights of
+  the states of the past were permuted). The states may now have names of
+  several characters, and `nsim <= k` gives sequences of length `nsim`.
+
+* `failureRate()`: the threshold `epsilon` was also applied to `R(k)`, so
+  that the BMP-failure rate was 1 (and the RG-failure rate `Inf`) when
+  `R(k) < epsilon <= R(k - 1)`. As documented, the rate is now 0 only when
+  `R(k - 1) < epsilon`.
+
+* `mttf()`: the names of the values followed the order of `upstates` instead
+  of the order of the states (the values were right).
+
+* `reliability()`, `availability()`, `maintainability()` and `failureRate()`
+  with `k = 0` failed; `mttf()`, `mttr()` and `maintainability()` now give a
+  clear error when the subset of down states is empty (by default,
+  `upstates` is the whole state space).
+
+* `fitsmm()` with `init.estim = "limit"` (parametric models): the limit
+  distribution was computed with the kernel truncated at the longest observed
+  sojourn time; it is now `get.limitDistribution()` of the fitted model.
+
+* Random numbers of `simulate()`: without `seed`, the seed was taken from the
+  clock, so that `set.seed()` had no effect (and two calls within the same
+  second gave the same sequences); it is now drawn from the random number
+  generator of the session, so that `set.seed()` makes the simulation
+  reproducible. With `seed`, the state of the random number generator of the
+  session is now restored after the simulation (as `stats::simulate()`). The
+  sequences simulated with a given `seed` are unchanged.
+
+* Clearer errors: state never left in the sequences (`fitsmm()`, `fitmm()`,
+  which failed with "'ptrans' is not a matrix with numeric values"), empty
+  sequences, duplicated states, `cens.beg` or `cens.end` not logical,
+  parameters `NA` in `smmparametric()`, `klim = NULL`.
+
+* Documentation: the Poisson and negative binomial distributions are shifted
+  by 1 (on {1, 2, ...}; the mean of a shifted Poisson sojourn time is
+  `lambda + 1`); `init.estim = "freq"` gives the proportions of the sojourns
+  spent in each state; `maintainability()` uses the initial distribution of
+  the model as it is; the curves of the estimated indicators were shifted by
+  one time unit in the vignette `Textile-Factory`.
+
+* Non-parametric estimation censored at the end (`fitsmm()` with
+  `distr = "nonparametric"`, estimation based on the couple Markov chain):
+  when the longest sojourn observed in a state is censored and longer than
+  all the complete sojourns in this state, the Kaplan-Meier estimator leaves
+  a mass in the tail. This mass was spread over the observed lengths of the
+  complete sojourns, so that the fitted model gave a probability 0 to the
+  censored sojourn (log-likelihood `-Inf`) and was not a maximum likelihood
+  estimator. The mass is now put at the length of the longest censored
+  sojourn (Efron's convention), split between the next states as the
+  complete transitions: this is a maximum likelihood estimator, and the
+  log-likelihood is finite. The estimates are unchanged when no mass is lost.
+
+* `logLik()` of a non-parametric model (`smmnonparametric` or fitted by
+  `fitsmm(distr = "nonparametric")`) no longer requires that the longest
+  sojourn time of the sequences be equal to the `kmax` of the model, which
+  made the computation on new sequences fail most of the time. A sojourn time
+  longer than the `kmax` of the model has probability 0: the log-likelihood
+  is then `-Inf`, with a warning. Without censoring, an observed event of
+  probability 0 under the model (initial state, transition or sojourn time)
+  was ignored, so that the log-likelihood was too large; it now gives `-Inf`,
+  as in the model censored at the end.
+
+* `logLik()` of a parametric semi-Markov model or of a Markov chain, computed
+  on sequences (`logLik(x, sequences = seqs)`): an observed event of
+  probability 0 under the model (initial state, transition, sojourn time,
+  censored sojourn time) was ignored; the log-likelihood is now `-Inf`. The
+  estimation is unchanged.
+
+## Other changes
+
+* New directory `data-raw/` with the script that builds the data set
+  `rouenRain` from the Météo-France file.
 
 * README: complete title, list of the features (methods, reliability,
   `rouenRain`), links to the website and the vignettes, quickstart with

@@ -1,7 +1,5 @@
-.fit.param.fij.unif <- function(counting, i, j, kmax) {
+.fit.param.fij.unif <- function(counting, i, j, kmax, nc = NULL) {
   
-  theta <- tail(which(counting$Nijk[i, j, ] != 0), 1)
-  
-  return(c(theta, NA))
+  return(.fitUnif(counting$Nijk[i, j, ], nc))
   
 }

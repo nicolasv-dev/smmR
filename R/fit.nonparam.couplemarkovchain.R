@@ -17,7 +17,30 @@
   phat[is.na(phat) | (phat < 0)] <- 0
   
   q <- computeKernelNonParamEndcensoring(phat)
-  q <- q[, , -1]
+  q <- q[, , -1, drop = FALSE]
+  
+  # Mass lost in the tail (Kaplan-Meier estimator): when the longest sojourn
+  # observed in a state i is censored and longer than all the complete
+  # sojourns in i, no exit is observed after the last complete sojourn, and
+  # the estimated kernel sums to 1 - r_i < 1. The likelihood only depends on
+  # P(X_i >= d_i), d_i being the longest (censored) sojourn in i: the maximum
+  # likelihood estimator puts the mass r_i at d_i (Efron's convention for the
+  # Kaplan-Meier estimator), split between the next states as the complete
+  # transitions. Without it, the renormalization below would give a
+  # probability 0 to the censored sojourn (log-likelihood -Inf).
+  d <- vapply(seq_len(s) - 1, function(i) {
+    u <- unlist(mapply(function(y, v) v[y == i], Ym, Um, SIMPLIFY = FALSE))
+    if (length(u)) max(u) + 1 else 0
+  }, numeric(1))
+  for (i in seq_len(s)) {
+    r <- 1 - sum(q[i, , ])
+    if (r > sqrt(.Machine$double.eps) && d[i] >= 1) {
+      pt <- rowSums(matrix(q[i, , ], nrow = s))
+      if (sum(pt) > 0) {
+        q[i, , d[i]] <- q[i, , d[i]] + r * pt / sum(pt)
+      }
+    }
+  }
   
   ptrans <- rowSums(q, dims = 2)
   

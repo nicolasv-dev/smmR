@@ -253,8 +253,20 @@ get.stationaryDistribution <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik <- function(x, processes) {
+.logLik <- function(x, processes, ...) {
   UseMethod(".logLik", x)
+}
+
+#' Is an observed event impossible under the model?
+#' 
+#' @param events A list of pairs `list(N, p)`: counts of observed events and
+#'   their probabilities under the model (arrays of the same dimensions).
+#' @return `TRUE` if an event is observed (`N != 0`) with probability 0.
+#' 
+#' @noRd
+#' 
+.impossibleEvent <- function(events) {
+  any(vapply(events, function(e) any(e[[1]] != 0 & !(!is.na(e[[2]]) & e[[2]] > 0)), logical(1)))
 }
 
 #' Method to get the semi-Markov kernel \eqn{q}
@@ -569,6 +581,11 @@ reliability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
 #'   system is 
 #'   
 #'   \deqn{M(k) = P(T_U \leq k) = 1 - P(T_{U} > k) = 1 - P(Z_{n} \in D,\ n = 0,\dots,k).}
+#'   
+#'   The function uses the initial distribution of `x` as it is: if it gives
+#'   a positive probability to \eqn{U}, then \eqn{M(0) = P(Z_0 \in U) > 0}.
+#'   For the maintainability of a system failed at time 0, give a model whose
+#'   initial distribution is 0 on \eqn{U}.
 #'   
 #' @param x An object of S3 class `smmfit` or `smm`.
 #' @param k A positive integer giving the period \eqn{[0, k]} on which the 
@@ -1053,7 +1070,7 @@ failureRate <- function(x, k, upstates = x$states, failure.rate = c("BMP", "RG")
 #' 
 #' I. Votsi & A. Brouste (2019) Confidence interval for the mean time to 
 #' failure in semi-Markov models: an application to wind energy production, 
-#' Journal of Applied Statistics, 46:10, 1756-1773
+#' Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566449}
 #' 
 #' @examples
 #' states <- c("a", "b", "c")
@@ -1147,7 +1164,7 @@ mttf <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
 #' 
 #' I. Votsi & A. Brouste (2019) Confidence interval for the mean time to 
 #' failure in semi-Markov models: an application to wind energy production, 
-#' Journal of Applied Statistics, 46:10, 1756-1773
+#' Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566449}
 #' 
 #' @examples
 #' states <- c("a", "b", "c")

@@ -20,13 +20,11 @@
 
 ## Names of the parameters of each distribution (first and second parameter)
 .distrParamNames <- function(distr) {
-  switch(distr,
-         unif = c("n", NA),
-         geom = c("theta", NA),
-         pois = c("lambda", NA),
-         dweibull = c("q", "beta"),
-         nbinom = c("alpha", "prob"),
-         c(NA, NA))
+  if (is.na(distr)) {
+    return(c(NA, NA))
+  }
+  nm <- .getDistribution(distr)$parnames
+  c(nm, rep(NA, 2 - length(nm)))
 }
 
 ## Coefficients of a semi-Markov or Markov model, with a description of each
@@ -283,14 +281,11 @@ vcov.smmfit <- function(object, ...) {
       ref[pos] <- pos[length(pos)]
     }
   }
-  lower <- c(unif = NA, geom = 0, pois = 0, dweibull = 0, nbinom = 0)
-  upper <- c(unif = NA, geom = 1, pois = Inf, dweibull = 1, nbinom = Inf)
+  # (bounds of the parameters given by the registry of the distributions)
   for (a in which(!isp)) {
-    d <- tab$distr[a]
-    if (d != "unif") {
-      up <- if (d == "nbinom" && tab$l[a] == 2) 1 else upper[[d]]
-      if (d == "dweibull" && tab$l[a] == 2) up <- Inf
-      free[a] <- tab$value[a] > lower[[d]] && tab$value[a] < up
+    e <- .getDistribution(tab$distr[a])
+    if (e$continuous) {
+      free[a] <- tab$value[a] > e$lower[tab$l[a]] && tab$value[a] < e$upper[tab$l[a]]
     }
   }
 
@@ -408,8 +403,8 @@ vcov.smmfit <- function(object, ...) {
 #' @param x An object of S3 class `mm`, `mmfit`, `smm` or `smmfit`.
 #' @param digits Number of significant digits.
 #' @param ... Not used.
-#' @return `x`, invisibly. The components of `x` are obtained by `x$...`, or
-#'   listed by `str(unclass(x))`.
+#' @return `x`, invisibly. The components of `x` are obtained by the
+#'   accessors (see [accessors]) and by [coef].
 #'
 #' @usage
 #' \method{print}{smm}(x, digits = 4, ...)

@@ -19,18 +19,24 @@
 #' the modeling of the sojourn time. With a Markov chain, the sojourn time 
 #' distribution is modeled by a Geometric distribution (in discrete time). 
 #' With a semi-Markov chain, the sojourn time can be any arbitrary distribution.
-#' In this package, the available distribution for a semi-Markov model are :
+#' In this package, the available distributions for the sojourn times of a
+#' semi-Markov model are distributions on \eqn{\{1, 2, \ldots\}} (a sojourn
+#' time is at least 1); the Poisson and negative binomial distributions are
+#' shifted by 1:
 #'  \itemize{
-#'    \item Uniform: \eqn{f(x) = 1/n} for \eqn{a \le x \le b}, with \eqn{n = b-a+1};
-#'    \item Geometric: \eqn{f(x) = \theta (1-\theta)^x} for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{0 < \theta < 1}, with \eqn{n > 0} and \eqn{\theta} is the probability of success;
-#'    \item Poisson: \eqn{f(x) = (\lambda^x exp(-\lambda))/x!} for \eqn{x = 0, 1, 2,\ldots,n}, with \eqn{n > 0} and \eqn{\lambda > 0};
-#'    \item Discrete Weibull of type 1: \eqn{f(x)=q^{(x-1)^{\beta}}-q^{x^{\beta}}, x=1,2,3,\ldots,n}, with \eqn{n > 0}, \eqn{q} is the first parameter and \eqn{\beta} is the second parameter;
-#'    \item Negative binomial: \eqn{f(x)=\frac{\Gamma(x+\alpha)}{\Gamma(\alpha) x!} p^{\alpha} (1 - p)^x}, 
-#'      for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{\Gamma} is the Gamma function, 
-#'      \eqn{\alpha} is the parameter of overdispersion and \eqn{p} is the 
-#'      probability of success, \eqn{0 < p < 1};
+#'    \item Uniform (`"unif"`): \eqn{f(k) = 1/n} for \eqn{k = 1, \ldots, n}; \eqn{n} is the parameter;
+#'    \item Geometric (`"geom"`): \eqn{f(k) = \theta (1-\theta)^{k - 1}} for \eqn{k = 1, 2, \ldots},
+#'      with \eqn{0 < \theta < 1}, the probability of success, as parameter;
+#'    \item Poisson (`"pois"`), shifted: \eqn{f(k) = \frac{\lambda^{k-1} \exp(-\lambda)}{(k-1)!}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{\lambda > 0} as parameter (the mean sojourn time is \eqn{\lambda + 1});
+#'    \item Discrete Weibull of type 1 (`"dweibull"`): \eqn{f(k) = q^{(k-1)^{\beta}} - q^{k^{\beta}}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{0 < q < 1} the first parameter and \eqn{\beta > 0} the second parameter;
+#'    \item Negative binomial (`"nbinom"`), shifted: \eqn{f(k) = \frac{\Gamma(k - 1 + \alpha)}{\Gamma(\alpha) (k - 1)!} p^{\alpha} (1 - p)^{k - 1}}
+#'      for \eqn{k = 1, 2, \ldots}, where \eqn{\Gamma} is the Gamma function, \eqn{\alpha > 0} is the
+#'      parameter of overdispersion and \eqn{0 < p < 1} the probability of success; \eqn{(\alpha, p)} are the parameters;
 #'    \item Non-parametric.
 #'  }
+#'  Other distributions can be declared with [smmDistribution].
 #' We define :
 #'  \itemize{
 #'    \item the semi-Markov kernel \eqn{q_{ij}(k) = P( J_{m+1} = j, T_{m+1} - T_{m} = k | J_{m} = i )};
@@ -77,7 +83,9 @@
 #'     \item Vector of distributions of length \eqn{s} if `type.sojourn = "fi"` or `"fj`;
 #'     \item A distribution if `type.sojourn = "f"`.
 #'   }
-#'   where the distributions to be used can be one of `unif`, `geom`, `pois`, `dweibull` or `nbinom`.
+#'   where the distributions to be used can be one of `unif`, `geom`, `pois`,
+#'   `dweibull` or `nbinom`, or a distribution declared by the user with
+#'   [smmDistribution].
 #' @param param Parameters of sojourn time distributions:
 #'   \itemize{
 #'     \item Array of distribution parameters of dimension \eqn{(s, s, 2)}
@@ -95,7 +103,7 @@
 #'   sequences are censored at the end.
 #' @return Returns an object of class [smmparametric].
 #' 
-#' @seealso [simulate], [fitsmm], [smmnonparametric]
+#' @seealso [simulate], [fitsmm], [smmnonparametric], [smmDistribution]
 #' 
 #' @references
 #' V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov 
@@ -217,7 +225,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   # Checking parameters distr and param
   #############################
   
-  distrib.vec <- c("unif", "geom", "pois", "dweibull", "nbinom", NA)
+  distrib.vec <- c(.distributionNames(), NA)
   if (!all(distr %in% distrib.vec)) {
     stop("The specified distributions must be either ", paste(distrib.vec, collapse = ", "), 
          ".\n Incorrect distribution(s) found in 'distr': ", paste(as.character(distr)[!(distr %in% distrib.vec)], collapse = ", "))
@@ -363,7 +371,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
       cens.end = cens.end
     )
   
-  class(ans) <- c("smm", "smmparametric")
+  class(ans) <- c("smmparametric", "smm")
   
   return(ans)
 }
@@ -423,35 +431,10 @@ is.smmparametric <- function(x) {
     f <- matrix(0, nrow = 1, ncol = k)
   }
   
-  if ("dweibull" %in% x$distr) {
-    indices <- which(x$distr == "dweibull")
-    for (j in indices) {
-      f[j, ] <- ddweibull(x = 1:k, q = param1[j], beta = param2[j], zero = FALSE)
-    }
-  }
-  if ("geom" %in% x$distr) {
-    indices <- which(x$distr == "geom")
-    for (j in indices) {
-      f[j, ] <- dgeom(x = 0:(k - 1), prob = param1[j])
-    }
-  }
-  if ("nbinom" %in% x$distr) {
-    indices <- which(x$distr == "nbinom")
-    for (j in indices) {
-      f[j, ] <- dnbinom(x = 0:(k - 1), size = param1[j], prob = param2[j])
-    }
-  }
-  if ("pois" %in% x$distr) {
-    indices <- which(x$distr == "pois")
-    for (j in indices) {
-      f[j, ] <- dpois(x = 0:(k - 1), lambda = param1[j])
-    }
-  }
-  if ("unif" %in% x$distr) {
-    indices <- which(x$distr == "unif")
-    for (j in indices) {
-      f[j, ] <- sapply(1:k, function(k) ifelse(k <= x$param[j], 1 / x$param[j], 0))
-    }
+  # Probability mass functions of the distributions (registry of the
+  # distributions, see smmDistribution())
+  for (j in which(!is.na(x$distr))) {
+    f[j, ] <- .dDistr(x$distr[j], 1:k, c(param1[j], param2[j]))
   }
   
   if (x$type.sojourn == "fij") {
@@ -499,35 +482,10 @@ is.smmparametric <- function(x) {
     f <- matrix(0, nrow = 1, ncol = k)
   }
   
-  if ("dweibull" %in% x$distr) {
-    indices <- which(x$distr == "dweibull")
-    for (j in indices) {
-      f[j, ] <- ddweibull(1:k, q = param1[j], beta = param2[j], zero = FALSE)
-    }
-  }
-  if ("geom" %in% x$distr) {
-    indices <- which(x$distr == "geom")
-    for (j in indices) {
-      f[j, ] <- dgeom(0:(k - 1), prob = param1[j])
-    }
-  }
-  if ("nbinom" %in% x$distr) {
-    indices <- which(x$distr == "nbinom")
-    for (j in indices) {
-      f[j, ] <- dnbinom(0:(k - 1), size = param1[j], prob = param2[j])
-    }
-  }
-  if ("pois" %in% x$distr) {
-    indices <- which(x$distr == "pois")
-    for (j in indices) {
-      f[j, ] <- dpois(0:(k - 1), lambda = param1[j])
-    }
-  }
-  if ("unif" %in% x$distr) {
-    indices <- which(x$distr == "unif")
-    for (j in indices) {
-      f[j, ] <- sapply(1:k, function(k) ifelse(k <= x$param[j], 1 / x$param[j], 0))
-    }
+  # Probability mass functions of the distributions (registry of the
+  # distributions, see smmDistribution())
+  for (j in which(!is.na(x$distr))) {
+    f[j, ] <- .dDistr(x$distr[j], 1:k, c(param1[j], param2[j]))
   }
   
   if (x$type.sojourn == "fij") {
@@ -579,6 +537,9 @@ get.f.smmparametric <- function(x, k) {
     Fbar <- 1 - t(apply(f, 1, cumsum))
   }
   
+  # rounding errors of the cumulative sums (distributions with a finite support)
+  Fbar[Fbar < 0] <- 0
+  
   return(Fbar)
   
 }
@@ -590,13 +551,8 @@ get.f.smmparametric <- function(x, k) {
   
   distr <- x$distr
   
-  nbDweibull <- length(which(distr == "dweibull"))
-  nbGeom <- length(which(distr == "geom"))
-  nbNbinom <- length(which(distr == "nbinom"))
-  nbPois <- length(which(distr == "pois"))
-  nbUnif <- length(which(distr == "unif"))
-  
-  kpar <- 2 * nbDweibull + nbGeom + 2 * nbNbinom + nbPois + nbUnif
+  # number of parameters of each distribution (registry of the distributions)
+  kpar <- sum(vapply(distr[!is.na(distr)], function(d) .getDistribution(d)$npar, numeric(1)))
   
   return(kpar)
 }
@@ -619,196 +575,27 @@ get.Kpar.smmparametric <- function(x) {
 #' 
 #' @param x An object of class [smmparametric].
 #' @param processes An object of class `processesSemiMarkov`.
+#' @param strict If `TRUE`, the log-likelihood is `-Inf` as soon as an
+#'   observed event has the probability 0 under the model `x` (used by the
+#'   method [logLik]). If `FALSE` (estimation, Hessian), these events are
+#'   ignored.
 #' 
 #' @noRd
 #' 
-.logLik.smmparametric <- function(x, processes) {
+.logLik.smmparametric <- function(x, processes, strict = FALSE, ...) {
   
   kmax <- processes$kmax
-  type.sojourn <- x$type.sojourn
-  cens.beg <- x$cens.beg
-  cens.end <- x$cens.end
+  f <- .get.f.smmparametric(x = x, k = kmax) # Sojourn time distributions on {1, ..., kmax}
   
-  #############################
-  # Let's compute the log-likelihood
-  #############################
-  
-  init <- x$init # Initial distributiob
-  Nstarti <- processes$counting$Nstarti
-  maskNstarti <- Nstarti != 0 & init != 0
-  
-  pij <- x$ptrans # Transition matrix
-  Nij <- processes$counting$Nij
-  maskNij <- Nij != 0 & pij != 0
-  
-  f <- .get.f.smmparametric(x = x, k = kmax) # Compute the sojourn time distribution
-  
-  
-  if (type.sojourn == "fij") {
-    
-    Nijk <- processes$counting$Nijk
-    maskNijk <- Nijk != 0 & f != 0
-    
-    # Uncensored log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij])) +
-      sum(Nijk[maskNijk] * log(f[maskNijk]))
-    
-    if (cens.beg || cens.end) {# Censoring
-      
-      # Contribution of the first right censored time to the log-likelihood
-      Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
-      
-      Nbijk <- processes$counting$Nbijk
-      maskNbijk <- Nbijk != 0 & Fbar != 0
-      
-      # Contribution of the last right censored time to the log-likelihood
-      Fbarj <- t(apply(X = apply(X = get.kernel.smmparametric(x = x, k = kmax)[, , -1], MARGIN = c(2, 3), sum), MARGIN = 1, cumsum))
-      
-      Neik <- processes$counting$Neik
-      maskNeik <- Neik != 0 & Fbarj != 0
-      
-      logLik <- logLik + (1 * cens.beg) * sum(Nbijk[maskNbijk] * log(Fbar[maskNbijk])) +
-        (1 * cens.end) * sum(Neik[maskNeik] * log(Fbarj[maskNeik]))
-      
-    }
-    
-  } else if (type.sojourn == "fi") {
-    
-    Nik <- processes$counting$Nik
-    maskNik <- Nik != 0 & f != 0
-    
-    # Uncensored log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij])) +
-      sum(Nik[maskNik] * log(f[maskNik]))
-    
-    if (cens.beg || cens.end) {# Censoring
-      
-      # Contribution of the first and last right censored time to the log-likelihood
-      Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
-      
-      Nbik <- processes$counting$Nbik
-      maskNbik <- Nbik != 0 & Fbar != 0
-      
-      Neik <- processes$counting$Neik
-      maskNeik <- Neik != 0 & Fbar != 0
-      
-      logLik <- logLik + (1 * cens.beg) * sum(Nbik[maskNbik] * log(Fbar[maskNbik])) +
-        (1 * cens.end) * sum(Neik[maskNeik] * log(Fbar[maskNeik]))
-      
-    }
-    
-  } else if (type.sojourn == "fj") {
-    
-    Njk <- processes$counting$Njk
-    maskNjk <- Njk != 0 & f != 0
-    
-    # Uncensored log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij])) +
-      sum(Njk[maskNjk] * log(f[maskNjk]))
-    
-    if (cens.beg || cens.end) {
-      
-      # Contribution of the first right censored time to the log-likelihood
-      Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
-      
-      Nbjk <- processes$counting$Nbjk
-      maskNbjk <- Nbjk != 0 & Fbar != 0
-      
-      # Contribution of the last right censored time to the log-likelihood
-      Fbarj <- pij %*% Fbar
-      
-      Neik <- processes$counting$Neik
-      maskNeik <- Neik != 0 & Fbar != 0
-      
-      logLik <- logLik + (1 * cens.beg) * sum(Nbjk[maskNbjk] * log(Fbar[maskNbjk])) +
-        (1 * cens.end) * sum(Neik[maskNeik] * log(Fbarj[maskNeik]))
-      
-    }
-    
-  } else {
-    
-    Nk <- processes$counting$Nk
-    maskNk <- Nk != 0 & f != 0
-    
-    # Uncensored log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij])) +
-      sum(Nk[maskNk] * log(f[maskNk]))
-    
-    if (cens.beg || cens.end) {# Censoring
-      
-      # Contribution of the first and last right censored time to the log-likelihood
-      Fbar <- .get.Fbar.smmparametric(x = x, k = kmax)
-      
-      Nbk <- processes$counting$Nbk
-      maskNbk <- Nbk != 0 & Fbar != 0
-      
-      Nek <- processes$counting$Nek
-      maskNek <- Nek != 0 & Fbar != 0
-      
-      logLik <- logLik + (1 * cens.beg) * sum(Nbk[maskNbk] * log(Fbar[maskNbk])) +
-        (1 * cens.end) * sum(Nek[maskNek] * log(Fbar[maskNek]))
-      
-    }
-    
-  }
-  
-  return(logLik)
+  .logLikSemiMarkov(init = x$init, ptrans = x$ptrans,
+                    fijk = .fijk(f, x$type.sojourn, x$s),
+                    counting = processes$counting,
+                    cens.beg = x$cens.beg, cens.end = x$cens.end,
+                    strict = strict)
   
 }
 
 
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class [smmparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.smmparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
-  
-}
-
-
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class [smmparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.smmparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Method to get the semi-Markov kernel \eqn{q}
@@ -917,13 +704,14 @@ logLik.smmparametric <- function(object, ...) {
   .checkSequences(sequences = sequences, states = object$states)
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
-  logLik <- .logLik.smmparametric(x = object, processes = processes)
+  logLik <- .logLik.smmparametric(x = object, processes = processes, strict = TRUE)
   
   return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
 }
 
 
+#' @rdname plot.smm
 #' @export
 plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
   
@@ -1021,16 +809,17 @@ plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
   # Compute the quantile of order alpha if klim is NULL
   alpha <- 0.95
   if (is.null(klim)) {
-    klim <- do.call(what = paste0(".q", dens), args = list(alpha, param1, param2))
+    klim <- .qDistr(dens, alpha, c(param1, param2))
   }
   
-  f <- do.call(what = paste0(".d", dens), args = list(1:klim, param1, param2))
+  f <- .dDistr(dens, 1:klim, c(param1, param2))
   
   plot.default(x = 1:klim, y = f, xlab = "k", ylab = ylab, ...)
   title(main = main)
 }
 
 
+#' @rdname simulate.smm
 #' @export
 simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   
@@ -1060,14 +849,35 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   # Checking parameter seed
   #############################
   
-  if (is.null(seed)) {
-    seed <- round(as.numeric(Sys.time()))
+  if (!is.null(seed)) {
+    rngstate <- .saveRNG()
+    on.exit(.restoreRNG(rngstate), add = TRUE)
   }
+  seed <- .drawSeed(seed)
   
-  if (!all(is.numeric(seed), seed >= 0, (seed %% 1) == 0)) {
-    stop("'seed' must be a positive integer")
+  
+  # Distributions declared by the user (smmDistribution()): the distributions
+  # are discretized on {1, ..., K}, with P(X > K) < 1e-12, and the sequences
+  # are simulated as for a non-parametric model
+  if (!.allBuiltin(object$distr)) {
+    
+    pos <- which(!is.na(object$distr))
+    par <- if (object$type.sojourn == "fij") {
+      cbind(as.vector(object$param[, , 1]), as.vector(object$param[, , 2]))
+    } else if (object$type.sojourn == "f") {
+      matrix(object$param, nrow = 1)
+    } else {
+      object$param
+    }
+    K <- max(vapply(pos, function(p) .kmaxDistr(object$distr[p], par[p, ]), numeric(1)))
+    fijk <- .get.fijk.smmparametric(x = object, k = K)
+    
+    sequences <- simulateNonParam(seed, nsim, object$init, object$ptrans, fijk,
+                                  censBeg = object$cens.beg, censEnd = object$cens.end)
+    
+    return(lapply(sequences, function(x) object$states[x]))
+    
   }
-  
   
   # Preparation of the parameters and the distributions matrix to ease the sampling process
   param1 <- rep.int(x = NA, times = object$s)
@@ -1093,11 +903,10 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   
   distrib <- matrix(data = NA, nrow = nrow(distributions), ncol = ncol(distributions))
   
-  distrib[distributions == "unif"] <- 0
-  distrib[distributions == "geom"] <- 1
-  distrib[distributions == "pois"] <- 2
-  distrib[distributions == "dweibull"] <- 3
-  distrib[distributions == "nbinom"] <- 4
+  # code of each distribution in the C++ simulation (registry)
+  for (d in unique(distributions[!is.na(distributions)])) {
+    distrib[!is.na(distributions) & distributions == d] <- .getDistribution(d)$code
+  }
   
   sequences <- simulateParam(seed, nsim, object$init, object$ptrans, distrib, param1,
                              param2, censBeg = object$cens.beg, censEnd = object$cens.end)

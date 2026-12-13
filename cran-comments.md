@@ -1,41 +1,27 @@
-## Resubmission
-
-This is a resubmission. In this version we have:
-
-* replaced the relative link to CONTRIBUTING.md (a file excluded from the
-  package build) in README.md by its full URL.
-
 ## Release summary
 
-smmR 1.0.7 comes only a few days after 1.0.6 (2026-11-28). We apologize for
-the short interval: the new standard S3 methods are required for the
-submission of an article describing the package to the Journal of Statistical
-Software, whose editors ask for classed objects with print(), summary(),
-coef(), vcov(), logLik() and nobs() methods, and whose reviewers use the CRAN
-version.
+smmR 1.1.0 is a minor release (see NEWS.md):
 
-Changes (see NEWS.md):
-
-* new S3 methods `print()`, `summary()`, `coef()`, `vcov()` and `nobs()` for
-  the Markov and semi-Markov models; `logLik()` returns an object of class
-  "logLik";
-* sequences can be given as factors;
-* stricter checks of the arguments (the sum of the initial distribution was
-  not checked);
-* new data set `rouenRain` (Meteo-France open data, Licence Ouverte 2.0) and
-  log-likelihood of the non-parametric models censored at the end.
+* the S3 classes now go from the most specific to the most general class
+  (e.g. `c("smmfit", "smmparametric", "smm")`), and the package's own `AIC()`
+  and `BIC()` methods are removed: `logLik()` returns an object of class
+  "logLik", to which `stats::AIC()` and `stats::BIC()` apply;
+* new accessors (`get.states()`, `get.init()`, `get.ptrans()`,
+  `get.type.sojourn()`, `get.distr()`, `get.param()`), `anova()` methods and
+  `smmDistribution()`, which declares new sojourn time distributions;
+* the log-likelihood of the censored models is corrected (and checked against
+  an independent computation), as well as several reliability indicators;
+* non-parametric estimation with censoring at the beginning.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* "Days since last update": see the release summary above.
+0 errors | 0 warnings | 0 notes
 
 ## Test environments
 
-* local: Ubuntu 22.04, R 4.6.2
+* local: Ubuntu 22.04, R 4.6.2 (R CMD check --as-cran, with the remote checks)
 * GitLab CI (plmlab): rocker devcontainer tidyverse
-* win-builder: R-devel (Windows)
+* win-builder: R-devel (Windows), to be run before the submission
 
 ## Reverse dependencies
 

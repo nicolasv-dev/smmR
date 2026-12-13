@@ -139,6 +139,13 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
   Ni <- processes$Ni
   Nstarti <- processes$Nstarti
   
+  if (any(Ni == 0)) {
+    w <- if (k == 1) states else words(length = k, alphabet = states)
+    stop("No transition is observed from the ", if (k == 1) "state(s)" else "word(s)", " \"",
+         paste0(w[Ni == 0], collapse = "\", \""),
+         "\": the transition matrix cannot be estimated (remove these states, or choose a smaller order k)")
+  }
+  
   # Compute the transition matrix
   ptrans <- Nij / tcrossprod(Ni, rep.int(1, s))
   ptrans[which(is.na(ptrans))] <- 0

@@ -44,54 +44,6 @@ is.mmfit <- function(x) {
 }
 
 
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class `mmfit`.
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.mmfit <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
-  
-}
-
-
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class `mmfit`.
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.mmfit <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Log-likelihood Function
@@ -143,9 +95,12 @@ logLik.mmfit <- function(object, ...) {
 #' @param object An object of class `mmfit`.
 #' @param nsim An integer or vector of integers (for multiple sequences) 
 #'   specifying the length of the sequence(s).
-#' @param seed Optional. `seed` for the random number generator. 
-#'   If no `seed` is given, then seed is set by using the command 
-#'   `set.seed(round(as.numeric(Sys.time()))`.
+#' @param seed Optional. Seed of the random number generator (an integer
+#'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
+#'   and the state of the random number generator of the session is restored
+#'   after the simulation. If no `seed` is given, the seed is drawn from the
+#'   random number generator of the session, so that `set.seed()` makes the
+#'   simulation reproducible.
 #' @param ... further arguments passed to or from other methods.
 #' @return A list of vectors representing the sequences.
 #' 

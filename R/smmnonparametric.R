@@ -267,7 +267,7 @@ smmnonparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi",
       cens.end = cens.end
     )
   
-  class(ans) <- c("smm", "smmnonparametric")
+  class(ans) <- c("smmnonparametric", "smm")
   
   return(ans)
 }
@@ -395,150 +395,26 @@ get.Kpar.smmnonparametric <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik.smmnonparametric <- function(x, processes) {
+.logLik.smmnonparametric <- function(x, processes, ...) {
   
-  kmax <- processes$kmax
-  type.sojourn <- x$type.sojourn
-  cens.end <- x$cens.end
-  
-  #############################
-  # Let's compute the log-likelihood
-  #############################
-  
-  init <- x$init # Initial distribution
-  Nstarti <- processes$counting$Nstarti
-  maskNstarti <- Nstarti != 0 & init != 0
-  
-  if (!cens.end) {# No censoring
-    
-    pij <- x$ptrans # Transition matrix
-    Nij <- processes$counting$Nij
-    maskNij <- Nij != 0 & pij != 0
-    
-    # Contribution of the initial distribution and 
-    # the transition matrix to the log-likelihood
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
-      sum(Nij[maskNij] * log(pij[maskNij]))
-    
-    
-    # Contribution of the sojourn time distribution
-    if (type.sojourn == "fij") {
-      
-      Nijk <- processes$counting$Nijk
-      maskNijk <- Nijk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nijk[maskNijk] * log(x$distr[maskNijk]))
-      
-    } else if (type.sojourn == "fi") {
-      
-      Nik <- processes$counting$Nik
-      maskNik <- Nik != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nik[maskNik] * log(x$distr[maskNik]))
-      
-    } else if (type.sojourn == "fj") {
-      
-      Njk <- processes$counting$Njk
-      maskNjk <- Njk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Njk[maskNjk] * log(x$distr[maskNjk]))
-      
-    } else {
-      
-      Nk <- processes$counting$Nk
-      maskNk <- Nk != 0 & x$distr != 0
-      
-      logLik <- logLik + sum(Nk[maskNk] * log(x$distr[maskNk]))
-      
-    }
-    
-  } else {# Censoring at the end: likelihood of the couple Markov chain (Z, U)
-    # (Barbu and Limnios, 2008, Proposition 6.1, p. 137): from (i, u), the
-    # chain jumps to (j, 0) with probability q_ij(u + 1) / Hbar_i(u) or stays
-    # in i, going to (i, u + 1), with probability Hbar_i(u + 1) / Hbar_i(u)
-    
-    s <- processes$s
-    
-    # Counts N_iuj of the transitions of (Z, U), u = 0, ..., kmax - 1
-    Ym <- lapply(processes$Ym, function(y) y - 1)
-    Niuj <- getCountingNiuj(Ym, processes$Um, s, kmax)
-    
-    # Kernel of the model and survival functions of the sojourn times
-    q <- get.kernel(x = x, k = kmax) # q[i, j, u + 1] = q_ij(u)
-    hik <- apply(q, c(1, 3), sum)
-    Hbar <- 1 - t(apply(hik, 1, cumsum)) # Hbar[i, u + 1] = P(X > u | J = i)
-    
-    logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti]))
-    
-    for (u in 0:(kmax - 1)) {
-      for (i in 1:s) {
-        for (j in 1:s) {
-          n <- Niuj[i, u + 1, j]
-          if (n > 0) {
-            num <- if (i == j) Hbar[i, u + 2] else q[i, j, u + 2]
-            # A sojourn longer than possible under the model has probability 0
-            prob <- if (Hbar[i, u + 1] > 0) num / Hbar[i, u + 1] else 0
-            logLik <- logLik + n * log(max(prob, 0))
-          }
-        }
-      }
-    }
-    
+  # The sequences and the model may have different kmax: both are brought
+  # to the larger one (the model gives probability 0 to the sojourn times
+  # longer than its kmax)
+  kmax <- max(x$kmax, processes$kmax)
+  if (processes$kmax < kmax) {
+    processes$counting <- getCountingProcesses(lapply(processes$Jm, function(y) y - 1), processes$Xm, processes$s, kmax)
   }
+  x <- .extendKmax(x = x, kmax = kmax)
   
-  return(logLik)
-  
-}
-
-
-#' Akaike Information Criterion (AIC)
-#' 
-#' @description Computation of the Akaike Information Criterion.
-#' 
-#' @param x An object of class [smmnonparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   AIC will be computed based on `x`.
-#' @return Value of the AIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-AIC.smmnonparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  AIC <- -2 * as.numeric(logLik) + 2 * attr(logLik, "df")
-  
-  return(AIC)
+  .logLikSemiMarkov(init = x$init, ptrans = x$ptrans,
+                    fijk = .fijk(x$distr, x$type.sojourn, x$s),
+                    counting = processes$counting,
+                    cens.beg = x$cens.beg, cens.end = x$cens.end,
+                    strict = TRUE)
   
 }
 
 
-#' Bayesian Information Criterion (BIC)
-#' 
-#' @description Computation of the Bayesian Information Criterion.
-#' 
-#' @param x An object of class [smmnonparametric].
-#' @param sequences A list of vectors representing the sequences for which the 
-#'   BIC will be computed based on `x`.
-#' @return Value of the BIC.
-#' 
-#' @noRd
-#' 
-#' @export
-#' 
-BIC.smmnonparametric <- function(object, ...) {
-  
-  # computed from the log-likelihood, of class "logLik" (attributes df and nobs)
-  logLik <- logLik(object, ...)
-  
-  BIC <- -2 * as.numeric(logLik) + log(attr(logLik, "nobs")) * attr(logLik, "df")
-  
-  return(BIC)
-  
-}
 
 
 #' Method to get the semi-Markov kernel \eqn{q}
@@ -636,6 +512,41 @@ get.kernel.smmnonparametric <- function(x, k, var = FALSE, klim = 10000) {
 }
 
 
+#' Extend the sojourn time distributions of a nonparametric model
+#' 
+#' @description Pads the sojourn time distributions of `x` with zeros up to
+#'   `kmax` (the model gives probability 0 to the sojourn times longer than its
+#'   own kmax).
+#' 
+#' @param x An object of class [smmnonparametric].
+#' @param kmax An integer greater than or equal to `x$kmax`.
+#' @return The object `x` with its `distr` and `kmax` extended.
+#' 
+#' @noRd
+#' 
+.extendKmax <- function(x, kmax) {
+  
+  pad <- kmax - x$kmax
+  if (pad <= 0) {
+    return(x)
+  }
+  
+  if (x$type.sojourn == "fij") {
+    distr <- array(data = 0, dim = c(x$s, x$s, kmax))
+    distr[, , 1:x$kmax] <- x$distr
+  } else if (x$type.sojourn %in% c("fi", "fj")) {
+    distr <- cbind(x$distr, matrix(data = 0, nrow = x$s, ncol = pad))
+  } else {
+    distr <- c(x$distr, rep(0, pad))
+  }
+  
+  x$distr <- distr
+  x$kmax <- kmax
+  
+  return(x)
+}
+
+
 #' Log-likelihood Function
 #' 
 #' @description Computation of the log-likelihood for a semi-Markov model.
@@ -660,17 +571,21 @@ logLik.smmnonparametric <- function(object, ...) {
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
   
-  if (!(processes$kmax == object$kmax)) {
-    stop("kmax of the given sequences is different from the kmax of the estimated model 'object'")
-  }
-  
+  kmaxseq <- processes$kmax
   logLik <- .logLik.smmnonparametric(x = object, processes = processes)
+  
+  if (kmaxseq > object$kmax && logLik == -Inf) {
+    warning("Some sojourn times of 'sequences' are longer than kmax = ", object$kmax,
+            ", the largest sojourn time of the model 'object': they have probability 0, ",
+            "so the log-likelihood is -Inf")
+  }
   
   return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
 }
 
 
+#' @rdname plot.smm
 #' @export
 plot.smmnonparametric <- function(x, i, j, klim = NULL, ...) {
   
@@ -755,6 +670,7 @@ plot.smmnonparametric <- function(x, i, j, klim = NULL, ...) {
 }
 
 
+#' @rdname simulate.smm
 #' @export
 simulate.smmnonparametric <- function(object, nsim = 1, seed = NULL, ...) {
   
@@ -784,13 +700,11 @@ simulate.smmnonparametric <- function(object, nsim = 1, seed = NULL, ...) {
   # Checking parameter seed
   #############################
   
-  if (is.null(seed)) {
-    seed <- round(as.numeric(Sys.time()))
+  if (!is.null(seed)) {
+    rngstate <- .saveRNG()
+    on.exit(.restoreRNG(rngstate), add = TRUE)
   }
-  
-  if (!all(is.numeric(seed), seed >= 0, (seed %% 1) == 0)) {
-    stop("'seed' must be a positive integer")
-  }
+  seed <- .drawSeed(seed)
   
   
   # Preparation of distribution matrix to ease the sampling process

@@ -46,7 +46,7 @@ The chain \eqn{(Y_k)_{k \in \mathbb{N}}}{(Y_k), k in N} is used to
 compute the reliability of the system: \eqn{T_D > k} if and only if
 \eqn{Y_k \neq \Delta}{Y_k != Delta} (see \link{get.Py} and \link{reliability}). The
 rows and columns of \eqn{q_Y} are the up states, in the order of
-\code{x$states} (not of \code{upstates}), followed by \eqn{\Delta}{Delta}.
+\code{get.states(x)} (not of \code{upstates}), followed by \eqn{\Delta}{Delta}.
 }
 \examples{
 states <- c("a", "b", "c")
