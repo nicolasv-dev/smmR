@@ -232,7 +232,10 @@ estimator.
 The asymptotic variances of the non-parametric estimators (kernel
 \code{get.kernel(var = TRUE)} and confidence intervals of the reliability
 indicators) are those of the estimation without censoring (Barbu and
-Limnios, 2008); with censoring, they are approximations.
+Limnios, 2008); with censoring, they are approximations. For a parametric
+model, the confidence intervals of the reliability indicators also use
+these non-parametric asymptotic variances: they do not take the parametric
+form of the model into account.
 }
 \examples{
 states <- c("a", "c", "g", "t")
