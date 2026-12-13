@@ -107,6 +107,16 @@
 #' must be equal to `TRUE` and/or `cens.end` must be equal to `TRUE`. 
 #' All the sequences must be censored in the same way.
 #' 
+#' In the non-parametric case with several sequences, or with censoring at the
+#' end, the estimation is based on the couple Markov chain (state, backward
+#' recurrence time) (Trevezas and Limnios, 2011): the sojourn time
+#' distributions are Kaplan-Meier type estimators. When the longest sojourn
+#' observed in a state is censored and longer than all the complete sojourns
+#' in this state, the mass left beyond the last complete sojourn is put at
+#' the length of this censored sojourn (Efron's convention), split between the
+#' next states as the complete transitions; the estimator is then a maximum
+#' likelihood estimator.
+#' 
 #' @param sequences A list of vectors representing the sequences.
 #' @param states Vector of state space (of length s).
 #' @param type.sojourn Type of sojourn time (for more explanations, see Details).

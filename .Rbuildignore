@@ -13,3 +13,4 @@
 ^.RData
 ^cran-comments\.md$
 ^CONTRIBUTING\.md$
+^data-raw$

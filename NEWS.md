@@ -25,7 +25,24 @@
   (help page `?accessors`), so that the internal structure of the objects
   (`x$...`) no longer needs to be used.
 
+## Bug fixes
+
+* Non-parametric estimation censored at the end (`fitsmm()` with
+  `distr = "nonparametric"`, estimation based on the couple Markov chain):
+  when the longest sojourn observed in a state is censored and longer than
+  all the complete sojourns in this state, the Kaplan-Meier estimator leaves
+  a mass in the tail. This mass was spread over the observed lengths of the
+  complete sojourns, so that the fitted model gave a probability 0 to the
+  censored sojourn (log-likelihood `-Inf`) and was not a maximum likelihood
+  estimator. The mass is now put at the length of the longest censored
+  sojourn (Efron's convention), split between the next states as the
+  complete transitions: this is a maximum likelihood estimator, and the
+  log-likelihood is finite. The estimates are unchanged when no mass is lost.
+
 ## Other changes
+
+* New directory `data-raw/` with the script that builds the data set
+  `rouenRain` from the Météo-France file.
 
 * README: complete title, list of the features (methods, reliability,
   `rouenRain`), links to the website and the vignettes, quickstart with

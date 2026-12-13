@@ -31,9 +31,10 @@
 #'   For a non-parametric model censored at the end (`cens.end = TRUE`), the
 #'   log-likelihood is the one of the Markov chain (state, backward recurrence
 #'   time) (Barbu and Limnios, 2008, Proposition 6.1, p. 137). It is `-Inf` if
-#'   the model gives a probability 0 to an observed sojourn time, for instance
-#'   when the last, censored, sojourn time of a sequence is longer than all the
-#'   complete sojourn times used to estimate the model.
+#'   the model gives a probability 0 to an observed sojourn time. This cannot
+#'   happen for a model fitted by [fitsmm] on the same sequences: when the
+#'   longest sojourn observed in a state is censored, the estimator puts the
+#'   mass left by the Kaplan-Meier estimator at its length (see [fitsmm]).
 #'
 #' @param object An object of S3 class `mm`, `mmfit`, `smm`
 #'   ([smmparametric] or [smmnonparametric]) or `smmfit`.

@@ -272,3 +272,23 @@ test_that("the accessors return the components of the models", {
   expect_error(get.type.sojourn(mk), "semi-Markov")
   expect_error(get.ptrans(1:3), "must be an object")
 })
+
+
+test_that("non-parametric estimation censored at the end: no mass lost (Efron)", {
+  st <- c("a", "b", "c")
+  # in state a, the longest sojourn (7) is censored and longer than all the
+  # complete ones (2, 1, 3, 1, 2): Kaplan-Meier leaves a mass 1/6 beyond 3
+  s1 <- c(rep("a", 2), "b", "b", rep("c", 3), "a", rep("b", 2), rep("a", 7))
+  s2 <- c(rep("a", 3), rep("c", 2), "b", "a", rep("c", 2), "a", "a", "b", "c")
+  for (ty in c("fij", "fi", "fj", "f")) {
+    fit <- suppressMessages(fitsmm(list(s1, s2), st, type.sojourn = ty,
+                                   distr = "nonparametric", cens.end = TRUE))
+    expect_true(is.finite(as.numeric(logLik(fit))), info = ty)
+    expect_equal(unname(rowSums(get.ptrans(fit))), rep(1, 3), info = ty)
+  }
+  fit <- suppressMessages(fitsmm(list(s1, s2), st, type.sojourn = "fi",
+                                 distr = "nonparametric", cens.end = TRUE))
+  expect_equal(unname(get.distr(fit)["a", ]),
+               c(1/3, 1/3, 1/6, 0, 0, 0, 1/6), tolerance = 1e-12)
+  expect_equal(as.numeric(logLik(fit)), -20.70729, tolerance = 1e-6)
+})
