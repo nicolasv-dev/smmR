@@ -66,6 +66,17 @@
   was ignored, so that the log-likelihood was too large; it now gives `-Inf`,
   as in the model censored at the end.
 
+* `logLik()` of a parametric semi-Markov model or of a Markov chain, computed
+  on sequences (`logLik(x, sequences = seqs)`): an observed event of
+  probability 0 under the model (initial state, transition, sojourn time,
+  censored sojourn time) was ignored; the log-likelihood is now `-Inf`. The
+  estimation is unchanged.
+
+* Parametric semi-Markov model of type `"fj"` censored at the end: the
+  contribution of a censored last sojourn was dropped from the log-likelihood
+  when the survival function of the sojourn time in the state left (instead
+  of the mixture over the next states, used in the computation) was 0.
+
 ## Other changes
 
 * New directory `data-raw/` with the script that builds the data set

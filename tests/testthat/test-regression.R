@@ -407,3 +407,25 @@ test_that("logLik of a non-parametric model: sequences whose kmax differs from t
   fit <- suppressMessages(fitsmm(sq, st, "f", distr = "nonparametric"))
   expect_true(is.finite(as.numeric(logLik(fit, sequences = list(c("a", "b", "a"))))))
 })
+
+
+test_that("logLik is -Inf when an observed event has probability 0 (parametric and Markov models)", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 1, 0, 0.5, 0, 0.5, 0.5, 0.5, 0), nrow = 3, byrow = TRUE)
+  x <- smmparametric(st, c(1, 0, 0), pt, "f", "pois", c(2, NA))
+  ok <- list(c("a", "a", "b", "b", "c", "a"))
+  expect_true(is.finite(as.numeric(logLik(x, sequences = ok))))
+  # transition a -> c of probability 0
+  expect_equal(as.numeric(logLik(x, sequences = list(c("a", "c", "c", "b")))), -Inf)
+  # initial state b of probability 0
+  expect_equal(as.numeric(logLik(x, sequences = list(c("b", "a", "a")))), -Inf)
+  # the fit is unchanged: the value at the estimation is finite
+  sq <- simulate(x, nsim = rep(300, 5), seed = 4)
+  fit <- suppressMessages(fitsmm(sq, st, "f", distr = "pois"))
+  expect_true(is.finite(as.numeric(logLik(fit))))
+  expect_equal(as.numeric(logLik(fit, sequences = list(c("b", "a", "a")))), -Inf)
+  # Markov chain
+  m <- mm(st, c(1, 0, 0), pt)
+  expect_true(is.finite(as.numeric(logLik(m, sequences = list(c("a", "b", "a"))))))
+  expect_equal(as.numeric(logLik(m, sequences = list(c("a", "c", "a")))), -Inf)
+})

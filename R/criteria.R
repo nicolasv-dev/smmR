@@ -42,11 +42,13 @@
 #'   have a longest sojourn time different from the \eqn{k_{max}}{kmax} of the
 #'   model. When an observed sojourn time is longer than the
 #'   \eqn{k_{max}}{kmax} of the model, the likelihood is 0: the log-likelihood
-#'   is `-Inf`, with a warning. More generally, the log-likelihood of a
-#'   non-parametric model is `-Inf` as soon as an observed event (initial
-#'   state, transition, sojourn time) has the probability 0 under the model,
-#'   which is frequent for a model fitted on few sequences and evaluated on
-#'   new ones.
+#'   is `-Inf`, with a warning.
+#'
+#'   More generally, for all the models, the log-likelihood is `-Inf` as soon
+#'   as an observed event (initial state, transition, sojourn time, censored
+#'   sojourn time) has the probability 0 under the model. For a
+#'   non-parametric model fitted on few sequences and evaluated on new ones,
+#'   this is frequent.
 #'
 #' @param object An object of S3 class `mm`, `mmfit`, `smm`
 #'   ([smmparametric] or [smmnonparametric]) or `smmfit`.

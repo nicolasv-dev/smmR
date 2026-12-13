@@ -569,10 +569,14 @@ get.Kpar.smmparametric <- function(x) {
 #' 
 #' @param x An object of class [smmparametric].
 #' @param processes An object of class `processesSemiMarkov`.
+#' @param strict If `TRUE`, the log-likelihood is `-Inf` as soon as an
+#'   observed event has the probability 0 under the model `x` (used by the
+#'   method [logLik]). If `FALSE` (estimation, Hessian), these events are
+#'   ignored.
 #' 
 #' @noRd
 #' 
-.logLik.smmparametric <- function(x, processes) {
+.logLik.smmparametric <- function(x, processes, strict = FALSE) {
   
   kmax <- processes$kmax
   type.sojourn <- x$type.sojourn
@@ -593,11 +597,15 @@ get.Kpar.smmparametric <- function(x) {
   
   f <- .get.f.smmparametric(x = x, k = kmax) # Compute the sojourn time distribution
   
+  # Observed events and their probabilities under the model (argument strict)
+  events <- list(list(Nstarti, init), list(Nij, pij))
+  
   
   if (type.sojourn == "fij") {
     
     Nijk <- processes$counting$Nijk
     maskNijk <- Nijk != 0 & f != 0
+    events <- c(events, list(list(Nijk, f)))
     
     # Uncensored log-likelihood
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
@@ -618,6 +626,9 @@ get.Kpar.smmparametric <- function(x) {
       Neik <- processes$counting$Neik
       maskNeik <- Neik != 0 & Fbarj != 0
       
+      if (cens.beg) events <- c(events, list(list(Nbijk, Fbar)))
+      if (cens.end) events <- c(events, list(list(Neik, Fbarj)))
+      
       logLik <- logLik + (1 * cens.beg) * sum(Nbijk[maskNbijk] * log(Fbar[maskNbijk])) +
         (1 * cens.end) * sum(Neik[maskNeik] * log(Fbarj[maskNeik]))
       
@@ -627,6 +638,7 @@ get.Kpar.smmparametric <- function(x) {
     
     Nik <- processes$counting$Nik
     maskNik <- Nik != 0 & f != 0
+    events <- c(events, list(list(Nik, f)))
     
     # Uncensored log-likelihood
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
@@ -644,6 +656,9 @@ get.Kpar.smmparametric <- function(x) {
       Neik <- processes$counting$Neik
       maskNeik <- Neik != 0 & Fbar != 0
       
+      if (cens.beg) events <- c(events, list(list(Nbik, Fbar)))
+      if (cens.end) events <- c(events, list(list(Neik, Fbar)))
+      
       logLik <- logLik + (1 * cens.beg) * sum(Nbik[maskNbik] * log(Fbar[maskNbik])) +
         (1 * cens.end) * sum(Neik[maskNeik] * log(Fbar[maskNeik]))
       
@@ -653,6 +668,7 @@ get.Kpar.smmparametric <- function(x) {
     
     Njk <- processes$counting$Njk
     maskNjk <- Njk != 0 & f != 0
+    events <- c(events, list(list(Njk, f)))
     
     # Uncensored log-likelihood
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
@@ -671,7 +687,10 @@ get.Kpar.smmparametric <- function(x) {
       Fbarj <- pij %*% Fbar
       
       Neik <- processes$counting$Neik
-      maskNeik <- Neik != 0 & Fbar != 0
+      maskNeik <- Neik != 0 & Fbarj != 0
+      
+      if (cens.beg) events <- c(events, list(list(Nbjk, Fbar)))
+      if (cens.end) events <- c(events, list(list(Neik, Fbarj)))
       
       logLik <- logLik + (1 * cens.beg) * sum(Nbjk[maskNbjk] * log(Fbar[maskNbjk])) +
         (1 * cens.end) * sum(Neik[maskNeik] * log(Fbarj[maskNeik]))
@@ -682,6 +701,7 @@ get.Kpar.smmparametric <- function(x) {
     
     Nk <- processes$counting$Nk
     maskNk <- Nk != 0 & f != 0
+    events <- c(events, list(list(Nk, f)))
     
     # Uncensored log-likelihood
     logLik <- sum(Nstarti[maskNstarti] * log(init[maskNstarti])) +
@@ -699,11 +719,18 @@ get.Kpar.smmparametric <- function(x) {
       Nek <- processes$counting$Nek
       maskNek <- Nek != 0 & Fbar != 0
       
+      if (cens.beg) events <- c(events, list(list(Nbk, Fbar)))
+      if (cens.end) events <- c(events, list(list(Nek, Fbar)))
+      
       logLik <- logLik + (1 * cens.beg) * sum(Nbk[maskNbk] * log(Fbar[maskNbk])) +
         (1 * cens.end) * sum(Nek[maskNek] * log(Fbar[maskNek]))
       
     }
     
+  }
+  
+  if (strict && .impossibleEvent(events)) {
+    return(-Inf)
   }
   
   return(logLik)
@@ -819,7 +846,7 @@ logLik.smmparametric <- function(object, ...) {
   .checkSequences(sequences = sequences, states = object$states)
   
   processes <- processesSemiMarkov(sequences = sequences, states = object$states, verbose = FALSE)
-  logLik <- .logLik.smmparametric(x = object, processes = processes)
+  logLik <- .logLik.smmparametric(x = object, processes = processes, strict = TRUE)
   
   return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   

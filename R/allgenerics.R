@@ -257,6 +257,18 @@ get.stationaryDistribution <- function(x) {
   UseMethod(".logLik", x)
 }
 
+#' Is an observed event impossible under the model?
+#' 
+#' @param events A list of pairs `list(N, p)`: counts of observed events and
+#'   their probabilities under the model (arrays of the same dimensions).
+#' @return `TRUE` if an event is observed (`N != 0`) with probability 0.
+#' 
+#' @noRd
+#' 
+.impossibleEvent <- function(events) {
+  any(vapply(events, function(e) any(e[[1]] != 0 & e[[2]] <= 0), logical(1)))
+}
+
 #' Method to get the semi-Markov kernel \eqn{q}
 #' 
 #' @description Computes the semi-Markov kernel \eqn{q_{ij}(k)}.

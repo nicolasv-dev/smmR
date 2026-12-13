@@ -165,10 +165,13 @@ get.Kpar.mm <- function(x) {
 #' 
 #' @param x An object of class [mm].
 #' @param processes An object of class `processesMarkov`.
+#' @param strict If `TRUE`, the log-likelihood is `-Inf` as soon as an
+#'   observed event has the probability 0 under the model `x` (used by the
+#'   method [logLik]). If `FALSE`, these events are ignored.
 #' 
 #' @noRd
 #' 
-.logLik.mm <- function(x, processes) {
+.logLik.mm <- function(x, processes, strict = FALSE) {
   
   #############################
   # Let's compute the log-likelihood
@@ -179,6 +182,10 @@ get.Kpar.mm <- function(x) {
   
   Nij <- processes$Nij
   maskNij <- processes$Nij != 0 & x$ptrans != 0
+  
+  if (strict && .impossibleEvent(list(list(Nstarti, x$init), list(Nij, x$ptrans)))) {
+    return(-Inf)
+  }
   
   logLik <- sum(Nstarti[maskNstarti] * log(x$init[maskNstarti])) + sum(Nij[maskNij] * log(x$ptrans[maskNij]))
   
@@ -213,7 +220,7 @@ logLik.mm <- function(object, ...) {
   .checkSequences(sequences = sequences, states = object$states)
   
   processes <- processesMarkov(sequences = sequences, states = object$states, k = object$k, verbose = FALSE)
-  logLik <- .logLik.mm(x = object, processes = processes)
+  logLik <- .logLik.mm(x = object, processes = processes, strict = TRUE)
   
   return(.asLogLik(logLik, object, nobs = sum(lengths(sequences))))
   
