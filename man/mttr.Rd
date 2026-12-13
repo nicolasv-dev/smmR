@@ -91,5 +91,5 @@ New York: Lecture Notes in Statistics, vol. 191, Springer.
 
 I. Votsi & A. Brouste (2019) Confidence interval for the mean time to
 failure in semi-Markov models: an application to wind energy production,
-Journal of Applied Statistics, 46:10, 1756-1773
+Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566449}
 }

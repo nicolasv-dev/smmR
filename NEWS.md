@@ -1,4 +1,4 @@
-# smmR (development version)
+# smmR 1.1.0
 
 ## Breaking changes
 

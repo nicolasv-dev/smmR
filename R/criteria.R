@@ -22,7 +22,11 @@
 #'   (the number \eqn{K} of parameters) and `nobs` (the total length
 #'   \eqn{n} of the sequences). The functions [stats::AIC] and [stats::BIC]
 #'   therefore apply directly to a fitted model, `AIC(fit)` and `BIC(fit)`,
-#'   and to any log-likelihood, `AIC(logLik(x, sequences = seqs))`. The
+#'   and to any log-likelihood, `AIC(logLik(x, sequences = seqs))`. Note
+#'   that `AIC(x, sequences = seqs)` is not possible: [stats::AIC] takes its
+#'   further arguments as other fitted models, so that `seqs` would be taken
+#'   for a model (error "no applicable method for 'logLik' applied to an
+#'   object of class "list""). The
 #'   information criteria are
 #'   \deqn{AIC = -2 \log \mathcal{L} + 2 K, \qquad BIC = -2 \log \mathcal{L} + \log(n)\, K,}{AIC = -2 log L + 2 K,  BIC = -2 log L + log(n) K,}
 #'   where \eqn{K} is the number of parameters of the model (see [get.Kpar])

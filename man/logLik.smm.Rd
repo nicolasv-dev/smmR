@@ -53,7 +53,11 @@ The value is an object of class \code{"logLik"} with the attributes \code{df}
 (the number \eqn{K} of parameters) and \code{nobs} (the total length
 \eqn{n} of the sequences). The functions \link[stats:AIC]{stats::AIC} and \link[stats:BIC]{stats::BIC}
 therefore apply directly to a fitted model, \code{AIC(fit)} and \code{BIC(fit)},
-and to any log-likelihood, \code{AIC(logLik(x, sequences = seqs))}. The
+and to any log-likelihood, \code{AIC(logLik(x, sequences = seqs))}. Note
+that \code{AIC(x, sequences = seqs)} is not possible: \link[stats:AIC]{stats::AIC} takes its
+further arguments as other fitted models, so that \code{seqs} would be taken
+for a model (error "no applicable method for 'logLik' applied to an
+object of class "list""). The
 information criteria are
 \deqn{AIC = -2 \log \mathcal{L} + 2 K, \qquad BIC = -2 \log \mathcal{L} + \log(n)\, K,}{AIC = -2 log L + 2 K,  BIC = -2 log L + log(n) K,}
 where \eqn{K} is the number of parameters of the model (see \link{get.Kpar})
