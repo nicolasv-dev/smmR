@@ -25,6 +25,18 @@
   (help page `?accessors`), so that the internal structure of the objects
   (`x$...`) no longer needs to be used.
 
+* Sojourn time distributions declared by the user: `smmDistribution()`
+  declares a distribution on {1, 2, ...} by its probability mass function,
+  the number (1 or 2), names and bounds of its parameters. It is then used by
+  name in `smmparametric()` and `fitsmm()`, like the built-in distributions:
+  checks of the parameters, simulation (discretized distribution), numerical
+  maximum likelihood estimation (with censoring, joint maximization for the
+  types `"fij"` and `"fj"` censored at the end), `coef()`, `vcov()`,
+  `summary()`. `smmDistribution()` without argument lists the available
+  distributions. Internally, the five built-in distributions are now
+  described in the same registry, which is used by all the functions of the
+  package (the results for the built-in distributions are unchanged).
+
 * `anova()` methods for the fitted models (`smmfit`, `mmfit`): likelihood
   ratio tests between nested models fitted on the same sequences, with their
   AIC and BIC (for instance geometric against discrete Weibull sojourn times,

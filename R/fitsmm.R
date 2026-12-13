@@ -131,7 +131,9 @@
 #'   }
 #'   
 #'   The distributions to be used in `distr` must be one of `"unif"`, `"geom"`, 
-#'   `"pois"`, `"dweibull"`, `"nbinom"`.
+#'   `"pois"`, `"dweibull"`, `"nbinom"`, or a distribution declared by the
+#'   user with [smmDistribution] (estimated by numerical maximization of the
+#'   likelihood).
 #' @param init.estim Optional. `init.estim` gives the method used to estimate 
 #'   the initial distribution. The following methods are proposed:
 #'   \itemize{
@@ -262,7 +264,7 @@ fitsmm <- function(sequences, states, type.sojourn = c("fij", "fi", "fj", "f"),
   
   if (!all(is.vector(distr), length(distr) == 1, distr == "nonparametric")) {
     
-    distrib.vec <- c("unif", "geom", "pois", "dweibull", "nbinom", NA)
+    distrib.vec <- c(.distributionNames(), NA)
     if (!all(distr %in% distrib.vec)) {
       stop("The specified distributions must be either ", paste(distrib.vec, collapse = ", "), 
            ".\n Incorrect distribution(s) found in 'distr': ", paste(as.character(distr)[!(distr %in% distrib.vec)], collapse = ", "))

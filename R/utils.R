@@ -34,6 +34,21 @@
   
   out <- NULL
   
+  e <- .getDistribution(distr)
+  if (!e$builtin) {
+    # distribution declared by the user (smmDistribution()): number of
+    # parameters and bounds
+    np <- e$npar
+    if (anyNA(param[seq_len(np)]) || (np < 2 && !is.na(param[2]))) {
+      out <- paste0("For the distribution \"", distr, "\", ", np,
+                    " parameter(s) must be specified")
+    } else if (any(param[seq_len(np)] <= e$lower | param[seq_len(np)] >= e$upper)) {
+      out <- paste0("For the distribution \"", distr, "\", the parameters must be in ",
+                    paste0("]", e$lower, ", ", e$upper, "[", collapse = " and "))
+    }
+    return(out)
+  }
+  
   if (distr == "unif") {
     
     if (is.na(param[1]) || !(is.na(param[2]))) {

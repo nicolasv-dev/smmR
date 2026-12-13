@@ -77,7 +77,9 @@
 #'     \item Vector of distributions of length \eqn{s} if `type.sojourn = "fi"` or `"fj`;
 #'     \item A distribution if `type.sojourn = "f"`.
 #'   }
-#'   where the distributions to be used can be one of `unif`, `geom`, `pois`, `dweibull` or `nbinom`.
+#'   where the distributions to be used can be one of `unif`, `geom`, `pois`,
+#'   `dweibull` or `nbinom`, or a distribution declared by the user with
+#'   [smmDistribution].
 #' @param param Parameters of sojourn time distributions:
 #'   \itemize{
 #'     \item Array of distribution parameters of dimension \eqn{(s, s, 2)}
@@ -95,7 +97,7 @@
 #'   sequences are censored at the end.
 #' @return Returns an object of class [smmparametric].
 #' 
-#' @seealso [simulate], [fitsmm], [smmnonparametric]
+#' @seealso [simulate], [fitsmm], [smmnonparametric], [smmDistribution]
 #' 
 #' @references
 #' V. S. Barbu, N. Limnios. (2008). Semi-Markov Chains and Hidden Semi-Markov 
@@ -217,7 +219,7 @@ smmparametric <- function(states, init, ptrans, type.sojourn = c("fij", "fi", "f
   # Checking parameters distr and param
   #############################
   
-  distrib.vec <- c("unif", "geom", "pois", "dweibull", "nbinom", NA)
+  distrib.vec <- c(.distributionNames(), NA)
   if (!all(distr %in% distrib.vec)) {
     stop("The specified distributions must be either ", paste(distrib.vec, collapse = ", "), 
          ".\n Incorrect distribution(s) found in 'distr': ", paste(as.character(distr)[!(distr %in% distrib.vec)], collapse = ", "))
@@ -423,35 +425,10 @@ is.smmparametric <- function(x) {
     f <- matrix(0, nrow = 1, ncol = k)
   }
   
-  if ("dweibull" %in% x$distr) {
-    indices <- which(x$distr == "dweibull")
-    for (j in indices) {
-      f[j, ] <- ddweibull(x = 1:k, q = param1[j], beta = param2[j], zero = FALSE)
-    }
-  }
-  if ("geom" %in% x$distr) {
-    indices <- which(x$distr == "geom")
-    for (j in indices) {
-      f[j, ] <- dgeom(x = 0:(k - 1), prob = param1[j])
-    }
-  }
-  if ("nbinom" %in% x$distr) {
-    indices <- which(x$distr == "nbinom")
-    for (j in indices) {
-      f[j, ] <- dnbinom(x = 0:(k - 1), size = param1[j], prob = param2[j])
-    }
-  }
-  if ("pois" %in% x$distr) {
-    indices <- which(x$distr == "pois")
-    for (j in indices) {
-      f[j, ] <- dpois(x = 0:(k - 1), lambda = param1[j])
-    }
-  }
-  if ("unif" %in% x$distr) {
-    indices <- which(x$distr == "unif")
-    for (j in indices) {
-      f[j, ] <- sapply(1:k, function(k) ifelse(k <= x$param[j], 1 / x$param[j], 0))
-    }
+  # Probability mass functions of the distributions (registry of the
+  # distributions, see smmDistribution())
+  for (j in which(!is.na(x$distr))) {
+    f[j, ] <- .dDistr(x$distr[j], 1:k, c(param1[j], param2[j]))
   }
   
   if (x$type.sojourn == "fij") {
@@ -499,35 +476,10 @@ is.smmparametric <- function(x) {
     f <- matrix(0, nrow = 1, ncol = k)
   }
   
-  if ("dweibull" %in% x$distr) {
-    indices <- which(x$distr == "dweibull")
-    for (j in indices) {
-      f[j, ] <- ddweibull(1:k, q = param1[j], beta = param2[j], zero = FALSE)
-    }
-  }
-  if ("geom" %in% x$distr) {
-    indices <- which(x$distr == "geom")
-    for (j in indices) {
-      f[j, ] <- dgeom(0:(k - 1), prob = param1[j])
-    }
-  }
-  if ("nbinom" %in% x$distr) {
-    indices <- which(x$distr == "nbinom")
-    for (j in indices) {
-      f[j, ] <- dnbinom(0:(k - 1), size = param1[j], prob = param2[j])
-    }
-  }
-  if ("pois" %in% x$distr) {
-    indices <- which(x$distr == "pois")
-    for (j in indices) {
-      f[j, ] <- dpois(0:(k - 1), lambda = param1[j])
-    }
-  }
-  if ("unif" %in% x$distr) {
-    indices <- which(x$distr == "unif")
-    for (j in indices) {
-      f[j, ] <- sapply(1:k, function(k) ifelse(k <= x$param[j], 1 / x$param[j], 0))
-    }
+  # Probability mass functions of the distributions (registry of the
+  # distributions, see smmDistribution())
+  for (j in which(!is.na(x$distr))) {
+    f[j, ] <- .dDistr(x$distr[j], 1:k, c(param1[j], param2[j]))
   }
   
   if (x$type.sojourn == "fij") {
@@ -579,6 +531,9 @@ get.f.smmparametric <- function(x, k) {
     Fbar <- 1 - t(apply(f, 1, cumsum))
   }
   
+  # rounding errors of the cumulative sums (distributions with a finite support)
+  Fbar[Fbar < 0] <- 0
+  
   return(Fbar)
   
 }
@@ -590,13 +545,8 @@ get.f.smmparametric <- function(x, k) {
   
   distr <- x$distr
   
-  nbDweibull <- length(which(distr == "dweibull"))
-  nbGeom <- length(which(distr == "geom"))
-  nbNbinom <- length(which(distr == "nbinom"))
-  nbPois <- length(which(distr == "pois"))
-  nbUnif <- length(which(distr == "unif"))
-  
-  kpar <- 2 * nbDweibull + nbGeom + 2 * nbNbinom + nbPois + nbUnif
+  # number of parameters of each distribution (registry of the distributions)
+  kpar <- sum(vapply(distr[!is.na(distr)], function(d) .getDistribution(d)$npar, numeric(1)))
   
   return(kpar)
 }
@@ -974,10 +924,10 @@ plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
   # Compute the quantile of order alpha if klim is NULL
   alpha <- 0.95
   if (is.null(klim)) {
-    klim <- do.call(what = paste0(".q", dens), args = list(alpha, param1, param2))
+    klim <- .qDistr(dens, alpha, c(param1, param2))
   }
   
-  f <- do.call(what = paste0(".d", dens), args = list(1:klim, param1, param2))
+  f <- .dDistr(dens, 1:klim, c(param1, param2))
   
   plot.default(x = 1:klim, y = f, xlab = "k", ylab = ylab, ...)
   title(main = main)
@@ -1023,6 +973,29 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   }
   
   
+  # Distributions declared by the user (smmDistribution()): the distributions
+  # are discretized on {1, ..., K}, with P(X > K) < 1e-12, and the sequences
+  # are simulated as for a non-parametric model
+  if (!.allBuiltin(object$distr)) {
+    
+    pos <- which(!is.na(object$distr))
+    par <- if (object$type.sojourn == "fij") {
+      cbind(as.vector(object$param[, , 1]), as.vector(object$param[, , 2]))
+    } else if (object$type.sojourn == "f") {
+      matrix(object$param, nrow = 1)
+    } else {
+      object$param
+    }
+    K <- max(vapply(pos, function(p) .kmaxDistr(object$distr[p], par[p, ]), numeric(1)))
+    fijk <- .get.fijk.smmparametric(x = object, k = K)
+    
+    sequences <- simulateNonParam(seed, nsim, object$init, object$ptrans, fijk,
+                                  censBeg = object$cens.beg, censEnd = object$cens.end)
+    
+    return(lapply(sequences, function(x) object$states[x]))
+    
+  }
+  
   # Preparation of the parameters and the distributions matrix to ease the sampling process
   param1 <- rep.int(x = NA, times = object$s)
   param2 <- rep.int(x = NA, times = object$s)
@@ -1047,11 +1020,10 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   
   distrib <- matrix(data = NA, nrow = nrow(distributions), ncol = ncol(distributions))
   
-  distrib[distributions == "unif"] <- 0
-  distrib[distributions == "geom"] <- 1
-  distrib[distributions == "pois"] <- 2
-  distrib[distributions == "dweibull"] <- 3
-  distrib[distributions == "nbinom"] <- 4
+  # code of each distribution in the C++ simulation (registry)
+  for (d in unique(distributions[!is.na(distributions)])) {
+    distrib[!is.na(distributions) & distributions == d] <- .getDistribution(d)$code
+  }
   
   sequences <- simulateParam(seed, nsim, object$init, object$ptrans, distrib, param1,
                              param2, censBeg = object$cens.beg, censEnd = object$cens.end)

@@ -321,3 +321,58 @@ test_that("anova() gives the likelihood ratio test of nested models", {
   m2 <- suppressMessages(fitmm(seqrain, st, k = 2))
   expect_equal(anova(m1, m2)[["Df diff"]][2], 12)
 })
+
+
+test_that("the registry of the distributions: built-in and user-defined distributions", {
+  tab <- smmDistribution()
+  expect_equal(tab$name[tab$builtin], c("unif", "geom", "pois", "dweibull", "nbinom"))
+  expect_error(smmDistribution("pois", d = function(k, par) dpois(k - 1, par)), "built-in")
+  expect_error(smmparametric(states = c("a", "b", "c"), init = rep(1/3, 3),
+                             ptrans = matrix(c(0, .5, .5, .5, 0, .5, .5, .5, 0), 3),
+                             type.sojourn = "f", distr = "unknown", param = c(1, NA)),
+               "unknown")
+
+  smmDistribution("binom5test", npar = 1, parnames = "prob",
+                  d = function(k, par) dbinom(k - 1, size = 5, prob = par[1]),
+                  lower = 0, upper = 1, start = 0.5)
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  x <- smmparametric(st, rep(1/3, 3), pt, "fi", c("binom5test", "pois", "geom"),
+                     matrix(c(0.3, 2, 0.4, NA, NA, NA), nrow = 3))
+  # the distribution is the one given by the user
+  expect_equal(get.f(x, k = 6)[1, ], dbinom(0:5, 5, 0.3))
+  expect_error(smmparametric(st, rep(1/3, 3), pt, "fi", c("binom5test", "pois", "geom"),
+                             matrix(c(1.3, 2, 0.4, NA, NA, NA), nrow = 3)), "binom5test")
+  seqs <- simulate(x, nsim = c(2000, 3000), seed = 1)
+  expect_true(all(rle(seqs[[1]])$lengths[rle(seqs[[1]])$values == "a"] <= 6))
+  est <- suppressMessages(fitsmm(seqs, st, "fi", distr = c("binom5test", "pois", "geom")))
+  expect_equal(unname(coef(est)["prob(a)"]), 0.3, tolerance = 0.03)
+  expect_equal(get.Kpar(est), 3)
+  expect_true(all(is.finite(diag(vcov(est)))))
+
+  # coupled case: type "fij" censored at the end (joint maximization)
+  dm <- matrix(c(NA, "binom5test", "geom", "pois", NA, "binom5test", "geom", "pois", NA),
+               3, byrow = TRUE)
+  pm <- array(NA, c(3, 3, 2))
+  pm[, , 1] <- matrix(c(NA, 0.3, 0.4, 2, NA, 0.6, 0.4, 3, NA), 3, byrow = TRUE)
+  y <- smmparametric(st, rep(1/3, 3), pt, "fij", dm, pm, cens.end = TRUE)
+  sy <- simulate(y, nsim = rep(300, 20), seed = 2)
+  ey <- suppressMessages(fitsmm(sy, st, "fij", distr = dm, cens.end = TRUE))
+  expect_true(is.finite(as.numeric(logLik(ey))))
+  expect_equal(unname(ey$param[, , 1]), pm[, , 1], tolerance = 0.15)
+})
+
+
+test_that("the built-in distributions give the same values as smmR 1.0.7", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  x <- smmparametric(st, rep(1/3, 3), pt, "fi", c("geom", "pois", "dweibull"),
+                     matrix(c(0.3, 2, 0.6, NA, NA, 0.8), nrow = 3))
+  f <- get.f(x, k = 5)
+  expect_equal(f[1, ], dgeom(0:4, 0.3))
+  expect_equal(f[2, ], dpois(0:4, 2))
+  expect_equal(f[3, ], DiscreteWeibull::ddweibull(1:5, q = 0.6, beta = 0.8, zero = FALSE))
+  # the simulation of the built-in distributions is unchanged (C++)
+  expect_equal(head(simulate(x, nsim = 50, seed = 1)[[1]], 10),
+               c("a", "a", "b", "b", "b", "b", "b", "a", "a", "c"))
+})

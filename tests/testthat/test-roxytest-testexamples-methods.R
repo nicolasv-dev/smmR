@@ -2,7 +2,7 @@
 
 # File R/methods.R: @testexamples
 
-test_that("Function coef.smm() @ L203", {
+test_that("Function coef.smm() @ L201", {
   
   states <- c("a", "b", "c")
   ptrans <- matrix(c(0, 0.6, 0.4,

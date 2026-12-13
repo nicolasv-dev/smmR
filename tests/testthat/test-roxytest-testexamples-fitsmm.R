@@ -2,7 +2,7 @@
 
 # File R/fitsmm.R: @testexamples
 
-test_that("Function fitsmm() @ L233", {
+test_that("Function fitsmm() @ L235", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)

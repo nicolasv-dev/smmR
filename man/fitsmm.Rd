@@ -32,7 +32,9 @@ If the parametric estimation case is desired, \code{distr} should be:
 }
 
 The distributions to be used in \code{distr} must be one of \code{"unif"}, \code{"geom"},
-\code{"pois"}, \code{"dweibull"}, \code{"nbinom"}.}
+\code{"pois"}, \code{"dweibull"}, \code{"nbinom"}, or a distribution declared by the
+user with \link{smmDistribution} (estimated by numerical maximization of the
+likelihood).}
 
 \item{init.estim}{Optional. \code{init.estim} gives the method used to estimate
 the initial distribution. The following methods are proposed:

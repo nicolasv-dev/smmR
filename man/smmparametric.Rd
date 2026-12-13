@@ -30,7 +30,9 @@ chain \eqn{J=(J_m)_{m}} of dimension \eqn{(s, s)}.}
 \item Vector of distributions of length \eqn{s} if \code{type.sojourn = "fi"} or \verb{"fj};
 \item A distribution if \code{type.sojourn = "f"}.
 }
-where the distributions to be used can be one of \code{unif}, \code{geom}, \code{pois}, \code{dweibull} or \code{nbinom}.}
+where the distributions to be used can be one of \code{unif}, \code{geom}, \code{pois},
+\code{dweibull} or \code{nbinom}, or a distribution declared by the user with
+\link{smmDistribution}.}
 
 \item{param}{Parameters of sojourn time distributions:
 \itemize{
@@ -171,5 +173,5 @@ Models Toward Applications - Their Use in Reliability and DNA Analysis.
 New York: Lecture Notes in Statistics, vol. 191, Springer.
 }
 \seealso{
-\link{simulate}, \link{fitsmm}, \link{smmnonparametric}
+\link{simulate}, \link{fitsmm}, \link{smmnonparametric}, \link{smmDistribution}
 }
