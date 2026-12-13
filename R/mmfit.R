@@ -95,9 +95,12 @@ logLik.mmfit <- function(object, ...) {
 #' @param object An object of class `mmfit`.
 #' @param nsim An integer or vector of integers (for multiple sequences) 
 #'   specifying the length of the sequence(s).
-#' @param seed Optional. `seed` for the random number generator. 
-#'   If no `seed` is given, then seed is set by using the command 
-#'   `set.seed(round(as.numeric(Sys.time()))`.
+#' @param seed Optional. Seed of the random number generator (an integer
+#'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
+#'   and the state of the random number generator of the session is restored
+#'   after the simulation. If no `seed` is given, the seed is drawn from the
+#'   random number generator of the session, so that `set.seed()` makes the
+#'   simulation reproducible.
 #' @param ... further arguments passed to or from other methods.
 #' @return A list of vectors representing the sequences.
 #' 

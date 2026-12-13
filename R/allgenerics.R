@@ -253,7 +253,7 @@ get.stationaryDistribution <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik <- function(x, processes) {
+.logLik <- function(x, processes, ...) {
   UseMethod(".logLik", x)
 }
 
@@ -581,6 +581,11 @@ reliability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
 #'   system is 
 #'   
 #'   \deqn{M(k) = P(T_U \leq k) = 1 - P(T_{U} > k) = 1 - P(Z_{n} \in D,\ n = 0,\dots,k).}
+#'   
+#'   The function uses the initial distribution of `x` as it is: if it gives
+#'   a positive probability to \eqn{U}, then \eqn{M(0) = P(Z_0 \in U) > 0}.
+#'   For the maintainability of a system failed at time 0, give a model whose
+#'   initial distribution is 0 on \eqn{U}.
 #'   
 #' @param x An object of S3 class `smmfit` or `smm`.
 #' @param k A positive integer giving the period \eqn{[0, k]} on which the 

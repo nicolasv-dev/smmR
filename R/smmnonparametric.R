@@ -395,7 +395,7 @@ get.Kpar.smmnonparametric <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik.smmnonparametric <- function(x, processes) {
+.logLik.smmnonparametric <- function(x, processes, ...) {
   
   # The sequences and the model may have different kmax: both are brought
   # to the larger one (the model gives probability 0 to the sojourn times
@@ -700,13 +700,11 @@ simulate.smmnonparametric <- function(object, nsim = 1, seed = NULL, ...) {
   # Checking parameter seed
   #############################
   
-  if (is.null(seed)) {
-    seed <- round(as.numeric(Sys.time()))
+  if (!is.null(seed)) {
+    rngstate <- .saveRNG()
+    on.exit(.restoreRNG(rngstate), add = TRUE)
   }
-  
-  if (!all(is.numeric(seed), seed >= 0, (seed %% 1) == 0)) {
-    stop("'seed' must be a positive integer")
-  }
+  seed <- .drawSeed(seed)
   
   
   # Preparation of distribution matrix to ease the sampling process

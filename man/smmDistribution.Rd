@@ -74,7 +74,12 @@ computed from the observed Fisher information, as for the built-in
 distributions.
 }
 
-The new distribution is available until the end of the R session.
+The new distribution is available until the end of the R session. A
+model refers to its distributions by their names: before using, in a new
+session, a model saved with a declared distribution, declare this
+distribution again with the same definition. Declaring again a name
+changes the distribution of all the models using this name. The parameters
+must lie in the open intervals \eqn{]lower, upper[}{]lower, upper[}.
 }
 \examples{
 smmDistribution()

@@ -140,7 +140,12 @@
 #'     computed from the observed Fisher information, as for the built-in
 #'     distributions.
 #'
-#'   The new distribution is available until the end of the R session.
+#'   The new distribution is available until the end of the R session. A
+#'   model refers to its distributions by their names: before using, in a new
+#'   session, a model saved with a declared distribution, declare this
+#'   distribution again with the same definition. Declaring again a name
+#'   changes the distribution of all the models using this name. The parameters
+#'   must lie in the open intervals \eqn{]lower, upper[}{]lower, upper[}.
 #'
 #' @param name Name of the distribution (a character string). If it is the only
 #'   argument, the description of the distribution is returned.
@@ -269,7 +274,7 @@ smmDistribution <- function(name, d, npar = 1, parnames = NULL,
 #' @export
 print.smmDistribution <- function(x, ...) {
   cat("Sojourn time distribution \"", x$name, "\" (", x$description, ")\n", sep = "")
-  cat("Parameters: ", paste0(x$parnames, " in [", x$lower, ", ", x$upper, "]",
+  cat("Parameters: ", paste0(x$parnames, " in ]", x$lower, ", ", x$upper, "[",
                              collapse = "; "), "\n", sep = "")
   invisible(x)
 }

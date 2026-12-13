@@ -19,18 +19,24 @@
 #' the modeling of the sojourn time. With a Markov chain, the sojourn time 
 #' distribution is modeled by a Geometric distribution (in discrete time). 
 #' With a semi-Markov chain, the sojourn time can be any arbitrary distribution.
-#' In this package, the available distribution for a semi-Markov model are :
+#' In this package, the available distributions for the sojourn times of a
+#' semi-Markov model are distributions on \eqn{\{1, 2, \ldots\}} (a sojourn
+#' time is at least 1); the Poisson and negative binomial distributions are
+#' shifted by 1:
 #'  \itemize{
-#'    \item Uniform: \eqn{f(x) = 1/n} for \eqn{a \le x \le b}, with \eqn{n = b-a+1};
-#'    \item Geometric: \eqn{f(x) = \theta (1-\theta)^x} for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{0 < \theta < 1}, with \eqn{n > 0} and \eqn{\theta} is the probability of success;
-#'    \item Poisson: \eqn{f(x) = (\lambda^x exp(-\lambda))/x!} for \eqn{x = 0, 1, 2,\ldots,n}, with \eqn{n > 0} and \eqn{\lambda > 0};
-#'    \item Discrete Weibull of type 1: \eqn{f(x)=q^{(x-1)^{\beta}}-q^{x^{\beta}}, x=1,2,3,\ldots,n}, with \eqn{n > 0}, \eqn{q} is the first parameter and \eqn{\beta} is the second parameter;
-#'    \item Negative binomial: \eqn{f(x)=\frac{\Gamma(x+\alpha)}{\Gamma(\alpha) x!} p^{\alpha} (1 - p)^x}, 
-#'      for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{\Gamma} is the Gamma function, 
-#'      \eqn{\alpha} is the parameter of overdispersion and \eqn{p} is the 
-#'      probability of success, \eqn{0 < p < 1};
+#'    \item Uniform (`"unif"`): \eqn{f(k) = 1/n} for \eqn{k = 1, \ldots, n}; \eqn{n} is the parameter;
+#'    \item Geometric (`"geom"`): \eqn{f(k) = \theta (1-\theta)^{k - 1}} for \eqn{k = 1, 2, \ldots},
+#'      with \eqn{0 < \theta < 1}, the probability of success, as parameter;
+#'    \item Poisson (`"pois"`), shifted: \eqn{f(k) = \frac{\lambda^{k-1} \exp(-\lambda)}{(k-1)!}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{\lambda > 0} as parameter (the mean sojourn time is \eqn{\lambda + 1});
+#'    \item Discrete Weibull of type 1 (`"dweibull"`): \eqn{f(k) = q^{(k-1)^{\beta}} - q^{k^{\beta}}} for
+#'      \eqn{k = 1, 2, \ldots}, with \eqn{0 < q < 1} the first parameter and \eqn{\beta > 0} the second parameter;
+#'    \item Negative binomial (`"nbinom"`), shifted: \eqn{f(k) = \frac{\Gamma(k - 1 + \alpha)}{\Gamma(\alpha) (k - 1)!} p^{\alpha} (1 - p)^{k - 1}}
+#'      for \eqn{k = 1, 2, \ldots}, where \eqn{\Gamma} is the Gamma function, \eqn{\alpha > 0} is the
+#'      parameter of overdispersion and \eqn{0 < p < 1} the probability of success; \eqn{(\alpha, p)} are the parameters;
 #'    \item Non-parametric.
 #'  }
+#'  Other distributions can be declared with [smmDistribution].
 #' We define :
 #'  \itemize{
 #'    \item the semi-Markov kernel \eqn{q_{ij}(k) = P( J_{m+1} = j, T_{m+1} - T_{m} = k | J_{m} = i )};
@@ -576,7 +582,7 @@ get.Kpar.smmparametric <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik.smmparametric <- function(x, processes, strict = FALSE) {
+.logLik.smmparametric <- function(x, processes, strict = FALSE, ...) {
   
   kmax <- processes$kmax
   f <- .get.f.smmparametric(x = x, k = kmax) # Sojourn time distributions on {1, ..., kmax}
@@ -843,13 +849,11 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   # Checking parameter seed
   #############################
   
-  if (is.null(seed)) {
-    seed <- round(as.numeric(Sys.time()))
+  if (!is.null(seed)) {
+    rngstate <- .saveRNG()
+    on.exit(.restoreRNG(rngstate), add = TRUE)
   }
-  
-  if (!all(is.numeric(seed), seed >= 0, (seed %% 1) == 0)) {
-    stop("'seed' must be a positive integer")
-  }
+  seed <- .drawSeed(seed)
   
   
   # Distributions declared by the user (smmDistribution()): the distributions

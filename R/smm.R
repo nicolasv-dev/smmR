@@ -322,10 +322,8 @@ get.P <- function(x, k, states = x$states, var = FALSE, klim = 10000) {
   # checking parameters klim
   #############################
   
-  if (!is.null(klim)) {
-    if (!((klim > 0) && ((klim %% 1) == 0))) {
-      stop("'klim' must be a strictly positive integer")
-    }
+  if (!(is.numeric(klim) && length(klim) == 1 && !is.na(klim) && klim > 0 && (klim %% 1) == 0)) {
+    stop("'klim' must be a strictly positive integer")
   }
   
   P <- .get.P(x = x, k = k, states = states, var = var, klim = klim)
@@ -511,6 +509,10 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
     stop("'k' must be a positive integer")
   }
   
+  if (k == 0) {# computed with k = 1 (the internal functions need k >= 1)
+    return(reliability.smm(x = x, k = 1, upstates = upstates, level = level, klim = klim)[1, , drop = FALSE])
+  }
+  
   #############################
   # Checking parameters upstates
   #############################
@@ -535,10 +537,8 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
   # Checking parameters klim
   #############################
   
-  if (!is.null(klim)) {
-    if (!((klim > 0) && ((klim %% 1) == 0))) {
-      stop("'klim' must be a strictly positive integer")
-    }
+  if (!(is.numeric(klim) && length(klim) == 1 && !is.na(klim) && klim > 0 && (klim %% 1) == 0)) {
+    stop("'klim' must be a strictly positive integer")
   }
   
   
@@ -601,6 +601,10 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
     stop("'k' must be a positive integer")
   }
   
+  if (k == 0) {# computed with k = 1 (the internal functions need k >= 1)
+    return(maintainability.smm(x = x, k = 1, upstates = upstates, level = level, klim = klim)[1, , drop = FALSE])
+  }
+  
   #############################
   # Checking parameters upstates
   #############################
@@ -611,6 +615,10 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
   
   if (!all(upstates %in% x$states)) {
     stop("Every element of 'upstates' must be in 'states' ('upstates' is a subset of 'states')")
+  }
+  
+  if (length(upstates) == 0 || all(x$states %in% upstates)) {
+    stop("'upstates' must contain at least one state, but not all the states (the subset of down states must not be empty)")
   }
   
   #############################
@@ -625,10 +633,8 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
   # Checking parameters klim
   #############################
   
-  if (!is.null(klim)) {
-    if (!((klim > 0) && ((klim %% 1) == 0))) {
-      stop("'klim' must be a strictly positive integer")
-    }
+  if (!(is.numeric(klim) && length(klim) == 1 && !is.na(klim) && klim > 0 && (klim %% 1) == 0)) {
+    stop("'klim' must be a strictly positive integer")
   }
   
   
@@ -660,6 +666,10 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
     stop("'k' must be a positive integer")
   }
   
+  if (k == 0) {# computed with k = 1 (the internal functions need k >= 1)
+    return(availability.smm(x = x, k = 1, upstates = upstates, level = level, klim = klim)[1, , drop = FALSE])
+  }
+  
   #############################
   # Checking parameters upstates
   #############################
@@ -684,10 +694,8 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
   # checking parameters klim
   #############################
   
-  if (!is.null(klim)) {
-    if (!((klim > 0) && ((klim %% 1) == 0))) {
-      stop("'klim' must be a strictly positive integer")
-    }
+  if (!(is.numeric(klim) && length(klim) == 1 && !is.na(klim) && klim > 0 && (klim %% 1) == 0)) {
+    stop("'klim' must be a strictly positive integer")
   }
   
   
@@ -697,10 +705,11 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
   
   P <- .get.P(x = x, k = k)
   
+  # A(k) = sum_{i in E} alpha_i sum_{j in U} P_ij(k) (the system may start in
+  # a down state)
   avail <-
-    apply(X = P[which(x$states %in% upstates), which(x$states %in% upstates), , drop = FALSE],
-          MARGIN = 3, function(y)
-            rowSums(t(x$init[which(x$states %in% upstates)]) %*% y))
+    apply(X = P[, which(x$states %in% upstates), , drop = FALSE],
+          MARGIN = 3, function(y) sum(x$init %*% y))
   
   avail[avail < 0] <- 0 # Handle potential computation errors when A is close to 0
   
@@ -735,18 +744,28 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
 
 .failureRateBMP.smm <- function(x, k, upstates = x$states, level = 0.95, epsilon = 1e-3, klim = 10000) {
   
+  if (!(is.numeric(k) && length(k) == 1 && k >= 0 && (k %% 1) == 0)) {
+    stop("'k' must be a positive integer")
+  }
+  
+  if (k == 0) {# computed with k = 1 (the internal functions need k >= 1)
+    return(.failureRateBMP.smm(x = x, k = 1, upstates = upstates, level = level,
+                               epsilon = epsilon, klim = klim)[1, , drop = FALSE])
+  }
+  
   ###########################################################
   # Compute \lambda, the BMP-failure rate
   ###########################################################
   
-  reliab <- reliability(x = x, k = k, upstates = upstates)
-  reliab[reliab < epsilon] <- 0
+  # lambda(k) = 1 - R(k) / R(k - 1) if R(k - 1) >= epsilon, 0 otherwise
+  R <- reliability(x = x, k = k, upstates = upstates)[, 1]
+  reliab <- ifelse(R < epsilon, 0, R) # used by the variance
   
   lbda <- rep.int(0, k + 1)
-  lbda[1] <- 1 - reliab[1] # k = 0
+  lbda[1] <- 1 - R[1] # k = 0
   
-  for (j in 2:(k + 1)) {
-    lbda[j] <- ifelse(reliab[j - 1] != 0, 1 - reliab[j] / reliab[j - 1], 0)
+  for (j in seq_len(k) + 1) {
+    lbda[j] <- if (R[j - 1] >= epsilon) 1 - R[j] / R[j - 1] else 0
   }
   
   lbda[lbda < 0] <- 0 # Handle potential computation errors when \lambda is close to 0
@@ -803,7 +822,6 @@ failureRate.smm <- function(x, k, upstates = x$states, failure.rate = c("BMP", "
   
   failure.rate <- match.arg(failure.rate)
   
-  
   if (failure.rate == "BMP") {
     out <- .failureRateBMP.smm(x = x, k = k, upstates = upstates, level = level, epsilon = epsilon, klim = klim)
   } else {
@@ -830,6 +848,10 @@ mttf.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
     stop("Every element of 'upstates' must be in 'states' ('upstates' is a subset of 'states')")
   }
   
+  if (length(upstates) == 0 || all(x$states %in% upstates)) {
+    stop("'upstates' must contain at least one state, but not all the states (the subset of down states must not be empty)")
+  }
+  
   #############################
   # Checking parameters level
   #############################
@@ -842,10 +864,8 @@ mttf.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   # checking parameters klim
   #############################
   
-  if (!is.null(klim)) {
-    if (!((klim > 0) && ((klim %% 1) == 0))) {
-      stop("'klim' must be a strictly positive integer")
-    }
+  if (!(is.numeric(klim) && length(klim) == 1 && !is.na(klim) && klim > 0 && (klim %% 1) == 0)) {
+    stop("'klim' must be a strictly positive integer")
   }
   
   
@@ -858,7 +878,7 @@ mttf.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   } else {
     mttf <- as.vector(solve(diag(nrow(p11)) - p11) * m1)
   }
-  names(mttf) <- upstates
+  names(mttf) <- x$states[x$states %in% upstates]
   
   
   indices_u <- which(x$states %in% upstates) - 1
@@ -893,6 +913,10 @@ mttr.smm <- function(x, upstates = x$states, level = 0.95, klim = 10000) {
   
   if (!all(upstates %in% x$states)) {
     stop("Every element of 'upstates' must be in 'states' ('upstates' is a subset of 'states')")
+  }
+  
+  if (length(upstates) == 0 || all(x$states %in% upstates)) {
+    stop("'upstates' must contain at least one state, but not all the states (the subset of down states must not be empty)")
   }
   
   downstates <- x$states[!(x$states %in% upstates)]
@@ -983,9 +1007,12 @@ NULL
 #' @param nsim An integer or vector of integers (for multiple sequences) 
 #'   specifying the length of the sequence(s) (see Details: without
 #'   censoring, the sequences can be longer).
-#' @param seed Optional. `seed` for the random number generator. 
-#'   If no `seed` is given, then seed is set by using the command 
-#'   `set.seed(round(as.numeric(Sys.time()))`.
+#' @param seed Optional. Seed of the random number generator (an integer
+#'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
+#'   and the state of the random number generator of the session is restored
+#'   after the simulation. If no `seed` is given, the seed is drawn from the
+#'   random number generator of the session, so that `set.seed()` makes the
+#'   simulation reproducible.
 #' @param ... further arguments passed to or from other methods.
 #' @return A list of vectors representing the sequences.
 #' 

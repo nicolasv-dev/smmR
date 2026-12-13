@@ -72,6 +72,11 @@ The maintainability at time \eqn{k \in \mathbb{N}} of a discrete-time semi-Marko
 system is
 
 \deqn{M(k) = P(T_U \leq k) = 1 - P(T_{U} > k) = 1 - P(Z_{n} \in D,\ n = 0,\dots,k).}
+
+The function uses the initial distribution of \code{x} as it is: if it gives
+a positive probability to \eqn{U}, then \eqn{M(0) = P(Z_0 \in U) > 0}.
+For the maintainability of a system failed at time 0, give a model whose
+initial distribution is 0 on \eqn{U}.
 }
 \examples{
 states <- c("a", "b", "c")

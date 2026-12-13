@@ -547,3 +547,86 @@ test_that("uniform distribution: the censored sojourn times are taken into accou
   expect_equal(smmR:::.fitUnif(c(1, 1, 0, 0), c(0, 0, 0, 1))[1], 6)
   expect_equal(smmR:::.fitUnif(c(1, 1, 0, 0))[1], 2)
 })
+
+
+test_that("reliability indicators: exact values for geometric sojourn times (equivalent Markov chain)", {
+  # With geometric sojourn times theta_i, the semi-Markov chain is a Markov
+  # chain with transition matrix M[i, i] = 1 - theta_i, M[i, j] = theta_i p_ij
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  th <- c(0.3, 0.5, 0.6)
+  init <- c(0.2, 0.3, 0.5)
+  x <- smmparametric(st, init, pt, "fi", rep("geom", 3), matrix(c(th, NA, NA, NA), 3))
+  M <- diag(1 - th) + diag(th) %*% pt
+  U <- 1:2; D <- 3; K <- 8
+  Mk <- function(A, k) Reduce(`%*%`, rep(list(A), k), diag(nrow(A)))
+  A <- sapply(0:K, function(k) sum(init %*% Mk(M, k)[, U]))
+  R <- sapply(0:K, function(k) sum(init[U] %*% Mk(M[U, U], k)))
+  Mt <- sapply(0:K, function(k) 1 - sum(init[D] %*% Mk(M[D, D, drop = FALSE], k)))
+  expect_equal(unname(availability(x, k = K, upstates = c("a", "b"))[, 1]), A)
+  expect_equal(unname(reliability(x, k = K, upstates = c("a", "b"))[, 1]), R)
+  expect_equal(unname(maintainability(x, k = K, upstates = c("a", "b"))[, 1]), Mt)
+  bmp <- failureRate(x, k = K, upstates = c("a", "b"), epsilon = 0)[, 1]
+  expect_equal(unname(bmp), c(1 - R[1], 1 - R[-1] / R[-(K + 1)]))
+  # MTTF from each up state, whatever the order of 'upstates'
+  mt <- solve(diag(2) - M[U, U], rep(1, 2))
+  expect_equal(mttf(x, upstates = c("b", "a"))[, "mttf"], c(a = mt[1], b = mt[2]))
+  expect_equal(unname(mttr(x, upstates = c("a", "b"))[, "mttr"]), 1 / th[3])
+  # k = 0
+  expect_equal(unname(availability(x, k = 0, upstates = c("a", "b"))[, 1]), A[1])
+  expect_equal(unname(reliability(x, k = 0, upstates = c("a", "b"))[, 1]), R[1])
+  expect_equal(nrow(failureRate(x, k = 0, upstates = c("a", "b"))), 1)
+  # the threshold epsilon: lambda(k) = 0 only if R(k - 1) < epsilon
+  y <- smmparametric(c("u", "d"), c(1, 0), matrix(c(0, 1, 1, 0), 2, byrow = TRUE), "fi",
+                     c("geom", "geom"), matrix(c(0.9, 0.5, NA, NA), 2))
+  expect_equal(unname(failureRate(y, k = 5, upstates = "u")[, 1]), c(0, 0.9, 0.9, 0.9, 0.9, 0))
+  # the subset of down states must not be empty
+  expect_error(mttf(x), "down states")
+  expect_error(maintainability(x, k = 3), "down states")
+})
+
+
+test_that("simulation: Markov chains of order k >= 3, states names, seeds", {
+  # order 3: each word of length 3 determines the next state
+  st <- c("a", "b")
+  w <- as.matrix(expand.grid(1:2, 1:2, 1:2)[, 3:1])  # lexicographic order
+  nxt <- ifelse(w[, 1] == w[, 3], 2, 1)              # next = "b" iff first == last
+  p3 <- t(sapply(nxt, function(j) replace(c(0.01, 0.01), j, 0.99)))
+  m3 <- mm(st, rep(1/8, 8), p3, k = 3)
+  y <- simulate(m3, nsim = 20000, seed = 1)[[1]]
+  ctx <- paste0(head(y, -3), head(y[-1], -2), head(y[-(1:2)], -1))
+  expect_gt(mean(y[-(1:3)][ctx == "aba"] == "b"), 0.95)
+  expect_gt(mean(y[-(1:3)][ctx == "abb"] == "a"), 0.95)
+  expect_equal(length(simulate(m3, nsim = 2, seed = 1)[[1]]), 2)
+  # states with several characters
+  m1 <- mm(c("s1", "s2"), c(0.5, 0.5), matrix(c(0.9, 0.1, 0.2, 0.8), 2, byrow = TRUE))
+  expect_true(all(simulate(m1, nsim = 50, seed = 1)[[1]] %in% c("s1", "s2")))
+  # without 'seed', set.seed() makes the simulation reproducible; with 'seed',
+  # the state of the random number generator is restored
+  x <- smmparametric(st, c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2), "f", "geom", c(0.3, NA))
+  set.seed(10); a <- simulate(x, nsim = 30)
+  set.seed(10); b <- simulate(x, nsim = 30)
+  expect_identical(a, b)
+  set.seed(5); r0 <- runif(1)
+  set.seed(5); invisible(simulate(x, nsim = 30, seed = 99)); expect_equal(runif(1), r0)
+  set.seed(5); invisible(simulate(m1, nsim = 30, seed = 99)); expect_equal(runif(1), r0)
+  expect_error(simulate(x, nsim = 10, seed = 3e9), "seed")
+})
+
+
+test_that("estimation: limit initial distribution, unobserved transitions, arguments", {
+  st <- c("a", "b", "c")
+  pt <- matrix(c(0, 0.6, 0.4, 0.5, 0, 0.5, 0.7, 0.3, 0), nrow = 3, byrow = TRUE)
+  x <- smmparametric(st, c(0.2, 0.3, 0.5), pt, "fi", c("geom", "pois", "geom"), matrix(c(0.3, 2, 0.5, NA, NA, NA), 3))
+  sq <- simulate(x, nsim = rep(500, 10), seed = 4)
+  fl <- suppressMessages(fitsmm(sq, st, "fi", distr = c("geom", "pois", "geom"), init.estim = "limit"))
+  expect_equal(get.init(fl), get.limitDistribution(fl), ignore_attr = TRUE)
+  # a state never left: clear error
+  expect_error(suppressMessages(fitsmm(list(c("a", "a", "b", "b", "a", "c")), st, "f")), "No transition is observed")
+  expect_error(suppressWarnings(fitmm(list(c("a", "a", "b", "a")), st, k = 1)), "No transition is observed")
+  expect_error(fitsmm(list(c("a", "b"), character(0)), st, "f"), "non-empty")
+  expect_error(fitsmm(sq, c("a", "a", "b", "c"), "f"), "distinct")
+  expect_error(fitsmm(sq, st, "f", cens.end = NA), "TRUE or FALSE")
+  # parameters NA: clear message
+  expect_error(smmparametric(st, c(0.2, 0.3, 0.5), pt, "f", "geom", c(NA, NA)), "only the first parameter")
+})

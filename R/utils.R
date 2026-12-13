@@ -52,7 +52,7 @@
   if (distr == "unif") {
     
     if (is.na(param[1]) || !(is.na(param[2]))) {
-      out <- "For Uniform distributions, only the first parameter must be specified"
+      return("For Uniform distributions, only the first parameter must be specified")
     }
     
     if (!((param[1] > 0) && ((param[1] %% 1) == 0))) {
@@ -62,18 +62,17 @@
   } else if (distr == "geom") {
     
     if (is.na(param[1]) || !(is.na(param[2]))) {
-      out <- "For Geometric distributions, only the first parameter must be specified"
+      return("For Geometric distributions, only the first parameter must be specified")
     }
     
     if (param[1] <= 0 || param[1] >= 1) {
-      out <- "For Geometric distributions, the value of the parameter must be 
-           between ]0, 1[ (the parameter is the probability of success)"
+      out <- "For Geometric distributions, the value of the parameter must be between ]0, 1[ (the parameter is the probability of success)"
     }
     
   } else if (distr == "pois") {
     
     if (is.na(param[1]) || !(is.na(param[2]))) {
-      out <- "For Poisson distributions, only the first parameter must be specified"
+      return("For Poisson distributions, only the first parameter must be specified")
     }
     
     if (param[1] <= 0) {
@@ -83,7 +82,7 @@
   } else if (distr == "dweibull") {
     
     if (anyNA(param)) {
-      out <- "For Discrete Weibull distributions, two parameters must be specified"
+      return("For Discrete Weibull distributions, two parameters must be specified")
     }
     
     if (param[1] <= 0 || param[1] >= 1) {
@@ -97,17 +96,15 @@
   } else if (distr == "nbinom") {
     
     if (anyNA(param)) {
-      out <- "For Negative Binomial distributions, two parameters must be specified"
+      return("For Negative Binomial distributions, two parameters must be specified")
     }
     
     if (param[1] <= 0) {
-      out <- "For Negative Binomial distributions, the first parameter must be a 
-           positive number (parameter of overdispersion)"
+      out <- "For Negative Binomial distributions, the first parameter must be a positive number (parameter of overdispersion)"
     }
     
     if (param[2] <= 0 || param[2] >= 1) {
-      out <- "For Negative Binomial distributions, the value of the second parameter must 
-           be between ]0, 1[ (the parameter is the probability of success)"
+      out <- "For Negative Binomial distributions, the value of the second parameter must be between ]0, 1[ (the parameter is the probability of success)"
     }
     
   }
@@ -317,4 +314,41 @@
   }
   
   invisible(TRUE)
+}
+
+
+## Seed of the simulation functions (as stats::simulate.lm): if `seed` is
+## NULL, it is drawn from the current random number generator, so that
+## set.seed() makes the simulation reproducible; if `seed` is given, the
+## state of the random number generator of the session is restored when the
+## simulation function exits (see .restoreRNG()).
+.drawSeed <- function(seed) {
+  if (is.null(seed)) {
+    return(sample.int(.Machine$integer.max, 1))
+  }
+  if (!(is.numeric(seed) && length(seed) == 1 && !is.na(seed) && seed >= 0 &&
+        (seed %% 1) == 0 && seed <= .Machine$integer.max)) {
+    stop("'seed' must be a positive integer, at most .Machine$integer.max")
+  }
+  return(seed)
+}
+
+## State of the random number generator of the session, and function that
+## restores it (to be called by on.exit())
+.saveRNG <- function() {
+  if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+    get(".Random.seed", envir = globalenv(), inherits = FALSE)
+  } else {
+    NULL
+  }
+}
+
+.restoreRNG <- function(state) {
+  if (is.null(state)) {
+    if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+      rm(".Random.seed", envir = globalenv())
+    }
+  } else {
+    assign(".Random.seed", state, envir = globalenv())
+  }
 }

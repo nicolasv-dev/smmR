@@ -209,8 +209,7 @@ us plot the sojourn time distribution $\hat{f}_{23}$:
 ```{r fig.alt = "Sojourn time density function for the current state i=2 and the next state j=3, estimate compared to true value."}
 plot(x = estimate, i = "2", j = "3", type = "l", col = "blue")
 
-k <- 1:100
-lines(x = k, y = ddweibull(x = k, q = 0.5, beta = 0.7), col = "red", pch = "x")
+lines(x = 1:100, y = ddweibull(x = 1:100, q = 0.5, beta = 0.7), col = "red", pch = "x")
 
 legend(x = "topright", 
        legend = c("True value", "Estimate"), 
@@ -221,8 +220,8 @@ legend(x = "topright",
 
 In the following sections, based on the model specification `factory` and the 
 estimate of the latter `estimate`, we can compute true and estimated values of 
-some indicators such as reliability, availability, maintainability as well as 
-their asymptotic confidence intervals.
+some indicators such as reliability, availability, failure rates and mean
+times, as well as their asymptotic confidence intervals.
 
 ## Reliability
 
@@ -245,9 +244,9 @@ estReliab <- reliability(x = estimate, k = k, upstates = upstates)
 plot(x = 0:k, y = trueReliab[, 1], type = "l", cex = 2.5, ylim = c(0, 1), 
      col = "red", main = "Reliability", xlab = "k", ylab = "R(k)")
 
-lines(x = estReliab[, 1], col = "blue")
-lines(x = estReliab[, 3], lty = 4, col = "blue")
-lines(x = estReliab[, 4], lty = 4, col = "blue")
+lines(x = 0:k, y = estReliab[, 1], col = "blue")
+lines(x = 0:k, y = estReliab[, 3], lty = 4, col = "blue")
+lines(x = 0:k, y = estReliab[, 4], lty = 4, col = "blue")
 legend(x = "topright", 
        legend = c("True value", "Estimated value", "95% confidence interval"), 
        col = c("red", "blue", "blue"), lty = c(1, 1, 4))
@@ -269,9 +268,9 @@ estAvail <- availability(x = estimate, k = k, upstates = upstates)
 plot(x = 0:k, y = trueAvail[, 1], type = "l", cex = 2.5, ylim = c(0.95, 1), 
      col = "red", main = "Availability", xlab = "k", ylab = "A(k)")
 
-lines(x = estAvail[, 1], col = "blue")
-lines(x = estAvail[, 3], lty = 4, col = "blue")
-lines(x = estAvail[, 4], lty = 4, col = "blue")
+lines(x = 0:k, y = estAvail[, 1], col = "blue")
+lines(x = 0:k, y = estAvail[, 3], lty = 4, col = "blue")
+lines(x = 0:k, y = estAvail[, 4], lty = 4, col = "blue")
 legend(x = "topright", 
        legend = c("True value", "Estimated value", "95% confidence interval"), 
        col = c("red", "blue", "blue"), lty = c(1, 1, 4))
@@ -303,9 +302,9 @@ estBMP <- failureRate(x = estimate, k = k, upstates = upstates)
 plot(x = 0:k, y =  trueBMP[, 1], type = "l", cex = 2.5, ylim = c(0, 0.025), 
      col = "red", main = "BMP-failure rate", xlab = "k", ylab = bquote(lambda(k)))
 
-lines(x = estBMP[, 1], col = "blue")
-lines(x = estBMP[, 3], lty = 4, col = "blue")
-lines(x = estBMP[, 4], lty = 4, col = "blue")
+lines(x = 0:k, y = estBMP[, 1], col = "blue")
+lines(x = 0:k, y = estBMP[, 3], lty = 4, col = "blue")
+lines(x = 0:k, y = estBMP[, 4], lty = 4, col = "blue")
 legend(x = "topright", 
        legend = c("True value", "Estimated value", "95% confidence interval"), 
        col = c("red", "blue", "blue"), lty = c(1, 1, 4))
@@ -324,9 +323,9 @@ estRG <- failureRate(x = estimate, k = k, upstates = upstates, failure.rate = "R
 plot(x = 0:k, y =  trueRG[, 1], type = "l", cex = 2.5, ylim = c(0, 0.03), 
      col = "red", main = "RG-failure rate", xlab = "k", ylab = "r(k)")
 
-lines(x = estRG[, 1], col = "blue")
-lines(x = estRG[, 3], lty = 4, col = "blue")
-lines(x = estRG[, 4], lty = 4, col = "blue")
+lines(x = 0:k, y = estRG[, 1], col = "blue")
+lines(x = 0:k, y = estRG[, 3], lty = 4, col = "blue")
+lines(x = 0:k, y = estRG[, 4], lty = 4, col = "blue")
 legend(x = "topright", 
        legend = c("True value", "Estimated value", "95% confidence interval"), 
        col = c("red", "blue", "blue"), lty = c(1, 1, 4))

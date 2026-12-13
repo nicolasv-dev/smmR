@@ -179,8 +179,8 @@
     if (init.estim == "mle") {
       estimate$init <- counting$Nstarti / sum(counting$Nstarti)
     } else if (init.estim == "limit") {
-      q <- get.kernel(estimate, kmax)
-      estimate$init <- .limitDistribution(q = q, ptrans = estimate$ptrans)
+      # kernel not truncated at the longest observed sojourn time
+      estimate$init <- get.limitDistribution(estimate)
     } else if (init.estim == "freq") {
       estimate$init <- counting$Ni / counting$N
     } else if (init.estim == "unif") {

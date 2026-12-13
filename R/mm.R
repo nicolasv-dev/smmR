@@ -171,7 +171,7 @@ get.Kpar.mm <- function(x) {
 #' 
 #' @noRd
 #' 
-.logLik.mm <- function(x, processes, strict = FALSE) {
+.logLik.mm <- function(x, processes, strict = FALSE, ...) {
   
   #############################
   # Let's compute the log-likelihood
@@ -244,9 +244,12 @@ logLik.mm <- function(object, ...) {
 #' @param object An object of class [mm].
 #' @param nsim An integer or vector of integers (for multiple sequences) 
 #'   specifying the length of the sequence(s).
-#' @param seed Optional. `seed` for the random number generator. 
-#'   If no `seed` is given, then seed is set by using the command 
-#'   `set.seed(round(as.numeric(Sys.time()))`.
+#' @param seed Optional. Seed of the random number generator (an integer
+#'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
+#'   and the state of the random number generator of the session is restored
+#'   after the simulation. If no `seed` is given, the seed is drawn from the
+#'   random number generator of the session, so that `set.seed()` makes the
+#'   simulation reproducible.
 #' @param ... further arguments passed to or from other methods.
 #' @return A list of vectors representing the sequences.
 #' 
@@ -286,41 +289,44 @@ simulate.mm <- function(object, nsim = 1, seed = NULL, ...) {
   #############################
   
   if (!is.null(seed)) {
-    if (!all(is.numeric(seed), seed >= 0, (seed %% 1) == 0)) {
-      stop("'seed' must be a positive integer")
-    }
-    {
-      set.seed(seed)
-    }
+    seed <- .drawSeed(seed)
+    rngstate <- .saveRNG()
+    on.exit(.restoreRNG(rngstate), add = TRUE)
+    set.seed(seed)
   }
   
   
-  s <- length(object$states)
+  states <- object$states
+  s <- length(states)
+  k <- object$k
   out <- list()
   nbseq <- length(nsim)
   
+  # Words of length k, in the lexicographic order of the rows of ptrans and
+  # of the elements of init (the first state is the most significant)
+  words <- as.matrix(expand.grid(rep(list(seq_len(s)), k))[, k:1, drop = FALSE])
+  weights <- s ^ ((k - 1):0)
+  
   for (n in 1:nbseq) {
     
-    if (nsim[n] <= object$k) {
+    # Initial word of length k
+    y <- states[words[sample.int(n = s ^ k, size = 1, prob = object$init), ]]
+    
+    if (nsim[n] <= k) {
       
-      y <- s2c(sample(x = names(object$init), size = 1, prob = object$init))
+      y <- y[seq_len(nsim[n])]
     
     } else {
     
-      y <- rep.int(NA, nsim[n])
+      y <- c(y, rep(states[1], nsim[n] - k))
+      ind <- match(y, states)
       
-      # Initial state(s)
-      y[1:object$k] <- s2c(sample(x = names(object$init), size = 1, prob = object$init))
-      
-      for (i in 1:(nsim[n] - object$k)) {
-        ind <- which(object$states == y[i + object$k - 1])
-        if (object$k > 1) {
-          for (j in (object$k - 2):0) {
-            ind <- ind + s ^ (j + 1) * (which(object$states == y[i + j]) - 1)
-          }
-        }
-        y[i + object$k] <- sample(object$states, 1, prob = object$ptrans[ind, ])
+      for (i in 1:(nsim[n] - k)) {
+        row <- sum((ind[i:(i + k - 1)] - 1) * weights) + 1
+        ind[i + k] <- sample.int(n = s, size = 1, prob = object$ptrans[row, ])
       }
+      
+      y <- states[ind]
       
     }
     

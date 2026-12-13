@@ -111,7 +111,9 @@ processesMarkov <- function(sequences, states, k, verbose = TRUE) {
     
     # Verify the existence of all states
     if (length(which(Ni == 0)) > 0) {
-      warning("Missing observed states: \"", paste0(states[which(Ni == 0)]), "\"")
+      w <- if (k == 1) states else words(length = k, alphabet = states)
+      warning("Missing observed ", if (k == 1) "states" else "words", ": \"",
+              paste0(w[which(Ni == 0)], collapse = "\", \""), "\"")
     }
     
   }

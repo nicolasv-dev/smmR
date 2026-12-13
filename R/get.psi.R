@@ -6,7 +6,7 @@
   psi <- array(data = 0, dim = c(nrow(q), ncol(q), k + 1)) # (S, S, k + 1)
   psi[, , 1] <- diag(x = 1, nrow = nrow(q), ncol = ncol(q)) # k = 0
   
-  for (j in 1:k) {
+  for (j in seq_len(k)) {
     
     psi[, , j + 1] <-
       -Reduce('+', lapply(

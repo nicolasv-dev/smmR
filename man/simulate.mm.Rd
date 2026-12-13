@@ -12,9 +12,12 @@
 \item{nsim}{An integer or vector of integers (for multiple sequences)
 specifying the length of the sequence(s).}
 
-\item{seed}{Optional. \code{seed} for the random number generator.
-If no \code{seed} is given, then seed is set by using the command
-\verb{set.seed(round(as.numeric(Sys.time()))}.}
+\item{seed}{Optional. Seed of the random number generator (an integer
+between 0 and \code{.Machine$integer.max}): the simulation is reproducible,
+and the state of the random number generator of the session is restored
+after the simulation. If no \code{seed} is given, the seed is drawn from the
+random number generator of the session, so that \code{set.seed()} makes the
+simulation reproducible.}
 
 \item{...}{further arguments passed to or from other methods.}
 }

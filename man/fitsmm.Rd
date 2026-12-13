@@ -44,9 +44,11 @@ is used to estimate the initial distribution \code{init};
 \item \code{init.estim = "limit"}: the initial distribution is replaced by
 the limit (stationary) distribution of the semi-Markov chain;
 \item \code{init.estim = "freq"}: the initial distribution is replaced by
-the frequencies of each state in the sequences;
+the proportions of the sojourns spent in each state (see Details);
 \item \code{init.estim = "unif"}: the initial probability of each state is
-equal to \eqn{1 / s}, with \eqn{s} the number of states.
+equal to \eqn{1 / s}, with \eqn{s} the number of states;
+\item a vector of length \eqn{s}: the initial distribution given by
+the user.
 }}
 
 \item{cens.beg}{Optional. A logical value indicating whether or not
@@ -102,22 +104,24 @@ The difference between the Markov model and the semi-Markov model concerns
 the modeling of the sojourn time. With a Markov chain, the sojourn time
 distribution is modeled by a Geometric distribution (in discrete time).
 With a semi-Markov chain, the sojourn time can be any arbitrary distribution.
-In this package, the available distribution for a semi-Markov model are :
+In this package, the available distributions for the sojourn times of a
+semi-Markov model are distributions on \eqn{\{1, 2, \ldots\}} (a sojourn
+time is at least 1); the Poisson and negative binomial distributions are
+shifted by 1:
 \itemize{
-\item Uniform: \eqn{f(x) = \frac{1}{n}} for \eqn{1 \le x \le n}. \eqn{n} is the parameter;
-\item Geometric: \eqn{f(x) = \theta (1-\theta)^{x - 1}} for \eqn{x = 1, 2,\ldots,n}, \eqn{0 < \theta < 1}, \eqn{\theta} is the probability of success.
-\eqn{\theta} is the parameter;
-\item Poisson: \eqn{f(x) = \frac{\lambda^x exp(-\lambda)}{x!}} for \eqn{x = 0, 1, 2,\ldots,n}, with \eqn{\lambda > 0}.
-\eqn{\lambda} is the parameter;
-\item Discrete Weibull of type 1: \eqn{f(x)=q^{(x-1)^{\beta}}-q^{x^{\beta}}}, \eqn{x = 1, 2,\ldots,n},
-with \eqn{0 < q < 1}, the first parameter and \eqn{\beta > 0} the second parameter.
-\eqn{(q, \beta)} are the parameters;
-\item Negative binomial: \eqn{f(x)=\frac{\Gamma(x+\alpha)}{\Gamma(\alpha) x!} p^{\alpha} (1 - p)^x},
-for \eqn{x = 0, 1, 2,\ldots,n}, \eqn{\Gamma} is the Gamma function,
-\eqn{\alpha} is the parameter of overdispersion and \eqn{p} is the
-probability of success, \eqn{0 < p < 1}. \eqn{(\alpha, p)} are the parameters;
+\item Uniform (\code{"unif"}): \eqn{f(k) = 1/n} for \eqn{k = 1, \ldots, n}; \eqn{n} is the parameter;
+\item Geometric (\code{"geom"}): \eqn{f(k) = \theta (1-\theta)^{k - 1}} for \eqn{k = 1, 2, \ldots},
+with \eqn{0 < \theta < 1}, the probability of success, as parameter;
+\item Poisson (\code{"pois"}), shifted: \eqn{f(k) = \frac{\lambda^{k-1} \exp(-\lambda)}{(k-1)!}} for
+\eqn{k = 1, 2, \ldots}, with \eqn{\lambda > 0} as parameter (the mean sojourn time is \eqn{\lambda + 1});
+\item Discrete Weibull of type 1 (\code{"dweibull"}): \eqn{f(k) = q^{(k-1)^{\beta}} - q^{k^{\beta}}} for
+\eqn{k = 1, 2, \ldots}, with \eqn{0 < q < 1} the first parameter and \eqn{\beta > 0} the second parameter;
+\item Negative binomial (\code{"nbinom"}), shifted: \eqn{f(k) = \frac{\Gamma(k - 1 + \alpha)}{\Gamma(\alpha) (k - 1)!} p^{\alpha} (1 - p)^{k - 1}}
+for \eqn{k = 1, 2, \ldots}, where \eqn{\Gamma} is the Gamma function, \eqn{\alpha > 0} is the
+parameter of overdispersion and \eqn{0 < p < 1} the probability of success; \eqn{(\alpha, p)} are the parameters;
 \item Non-parametric.
 }
+Other distributions can be declared with \link{smmDistribution}.
 
 We define :
 \itemize{
@@ -133,19 +137,23 @@ and by \code{distr} in the non-parametric case.
 The maximum likelihood estimation of the transition matrix of the embedded
 Markov chain is \eqn{\widehat{p_{trans}}(i,j) = \frac{N_{ij}}{N_{i.}}}.
 
-Five methods are proposed for the estimation of the initial distribution :
+Four methods are proposed for the estimation of the initial distribution
+(it can also be given by the user, see the argument \code{init.estim}):
 \describe{
 \item{Maximum Likelihood Estimator: }{The Maximum Likelihood Estimator
 for the initial distribution. The formula is:
 \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where \eqn{Nstart_i} is
-the number of occurrences of the word \eqn{i} (of length \eqn{k}) at
-the beginning of each sequence and \eqn{L} is the number of sequences.
+the number of sequences starting in the state \eqn{i} and \eqn{L} is
+the number of sequences.
 This estimator is reliable when the number of sequences \eqn{L} is high.}
 \item{Limit (stationary) distribution: }{The limit (stationary)
 distribution of the semi-Markov chain is used as a surrogate of the
 initial distribution.}
 \item{Frequencies of each state: }{The initial distribution is replaced
-by taking the frequencies of each state in the sequences.}
+by the proportions of the sojourns spent in each state,
+\eqn{N_{i.} / N}, where \eqn{N_{i.}} is the number of complete
+sojourns in the state \eqn{i} and \eqn{N} the total number of
+complete sojourns.}
 \item{Uniform distribution: }{The initial probability of each state is
 equal to \eqn{1 / s}, with \eqn{s}, the number of states.}
 }
@@ -220,6 +228,11 @@ state is censored and longer than all the complete sojourns, the mass left
 beyond the last complete sojourn is put at the length of this censored
 sojourn (Efron's convention); the estimator is then a maximum likelihood
 estimator.
+
+The asymptotic variances of the non-parametric estimators (kernel
+\code{get.kernel(var = TRUE)} and confidence intervals of the reliability
+indicators) are those of the estimation without censoring (Barbu and
+Limnios, 2008); with censoring, they are approximations.
 }
 \examples{
 states <- c("a", "c", "g", "t")

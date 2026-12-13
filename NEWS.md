@@ -88,6 +88,54 @@
     matrix, the maximum likelihood estimators (the couple Markov chain did
     not give them for these types).
 
+* `availability()`: the sum over the initial states was restricted to the
+  up states, so that the availability was wrong when the initial
+  distribution gives a positive probability to a down state. It is now
+  `A(k) = sum_{i in E} alpha_i sum_{j in U} P_ij(k)` (Barbu and Limnios,
+  2008); the variance already used this formula.
+
+* `simulate()` of a Markov chain (`mm`, `mmfit`): for the orders `k >= 3`,
+  the row of the transition matrix was taken for a wrong word (the weights of
+  the states of the past were permuted). The states may now have names of
+  several characters, and `nsim <= k` gives sequences of length `nsim`.
+
+* `failureRate()`: the threshold `epsilon` was also applied to `R(k)`, so
+  that the BMP-failure rate was 1 (and the RG-failure rate `Inf`) when
+  `R(k) < epsilon <= R(k - 1)`. As documented, the rate is now 0 only when
+  `R(k - 1) < epsilon`.
+
+* `mttf()`: the names of the values followed the order of `upstates` instead
+  of the order of the states (the values were right).
+
+* `reliability()`, `availability()`, `maintainability()` and `failureRate()`
+  with `k = 0` failed; `mttf()`, `mttr()` and `maintainability()` now give a
+  clear error when the subset of down states is empty (by default,
+  `upstates` is the whole state space).
+
+* `fitsmm()` with `init.estim = "limit"` (parametric models): the limit
+  distribution was computed with the kernel truncated at the longest observed
+  sojourn time; it is now `get.limitDistribution()` of the fitted model.
+
+* Random numbers of `simulate()`: without `seed`, the seed was taken from the
+  clock, so that `set.seed()` had no effect (and two calls within the same
+  second gave the same sequences); it is now drawn from the random number
+  generator of the session, so that `set.seed()` makes the simulation
+  reproducible. With `seed`, the state of the random number generator of the
+  session is now restored after the simulation (as `stats::simulate()`). The
+  sequences simulated with a given `seed` are unchanged.
+
+* Clearer errors: state never left in the sequences (`fitsmm()`, `fitmm()`,
+  which failed with "'ptrans' is not a matrix with numeric values"), empty
+  sequences, duplicated states, `cens.beg` or `cens.end` not logical,
+  parameters `NA` in `smmparametric()`, `klim = NULL`.
+
+* Documentation: the Poisson and negative binomial distributions are shifted
+  by 1 (on {1, 2, ...}; the mean of a shifted Poisson sojourn time is
+  `lambda + 1`); `init.estim = "freq"` gives the proportions of the sojourns
+  spent in each state; `maintainability()` uses the initial distribution of
+  the model as it is; the curves of the estimated indicators were shifted by
+  one time unit in the vignette `Textile-Factory`.
+
 * Non-parametric estimation censored at the end (`fitsmm()` with
   `distr = "nonparametric"`, estimation based on the couple Markov chain):
   when the longest sojourn observed in a state is censored and longer than

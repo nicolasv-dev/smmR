@@ -342,7 +342,7 @@
       
       logLik <- function(par) {
         
-        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
         parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
         
         # Let's rebuild the transition matrix puv
@@ -396,7 +396,7 @@
       
       logLik <- function(par) {
         
-        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+        parpuv <- matrix(par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
         parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
         
         # Let's rebuild the transition matrix puv
@@ -511,7 +511,7 @@
       )
     
     # Rebuild parameters
-    parpuv <- matrix(mle$par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = T)
+    parpuv <- matrix(mle$par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
     parpuv <- cbind(parpuv, 1 - apply(parpuv, 1, sum))
     
     ptrans <- matrix(data = 0, nrow = s, ncol = s)
