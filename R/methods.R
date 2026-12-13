@@ -403,8 +403,8 @@ vcov.smmfit <- function(object, ...) {
 #' @param x An object of S3 class `mm`, `mmfit`, `smm` or `smmfit`.
 #' @param digits Number of significant digits.
 #' @param ... Not used.
-#' @return `x`, invisibly. The components of `x` are obtained by `x$...`, or
-#'   listed by `str(unclass(x))`.
+#' @return `x`, invisibly. The components of `x` are obtained by the
+#'   accessors (see [accessors]) and by [coef].
 #'
 #' @usage
 #' \method{print}{smm}(x, digits = 4, ...)

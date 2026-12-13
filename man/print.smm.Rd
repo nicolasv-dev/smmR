@@ -20,8 +20,8 @@
 \item{...}{Not used.}
 }
 \value{
-\code{x}, invisibly. The components of \code{x} are obtained by \code{x$...}, or
-listed by \code{str(unclass(x))}.
+\code{x}, invisibly. The components of \code{x} are obtained by the
+accessors (see \link{accessors}) and by \link{coef}.
 }
 \description{
 Methods of the generic function \link{print} for the Markov and

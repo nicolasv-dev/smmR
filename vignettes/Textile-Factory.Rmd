@@ -209,8 +209,8 @@ us plot the sojourn time distribution $\hat{f}_{23}$:
 ```{r fig.alt = "Sojourn time density function for the current state i=2 and the next state j=3, estimate compared to true value."}
 plot(x = estimate, i = "2", j = "3", type = "l", col = "blue")
 
-lines(x = 1:estimate$kmax, y = ddweibull(x = 1:estimate$kmax, q = 0.5, beta = 0.7), 
-       col = "red", pch = "x")
+k <- 1:100
+lines(x = k, y = ddweibull(x = k, q = 0.5, beta = 0.7), col = "red", pch = "x")
 
 legend(x = "topright", 
        legend = c("True value", "Estimate"), 
