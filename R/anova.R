@@ -121,7 +121,7 @@ anova.mmfit <- function(object, ...) {
 
   structure(tab,
             heading = c("Likelihood ratio tests of nested models\n",
-                        paste0("Models sorted by number of parameters; ",
-                               "each model is compared with the previous one\n")),
+                        paste0("Models sorted by number of parameters, ",
+                               "each compared with the previous one\n")),
             class = c("anova", "data.frame"))
 }
