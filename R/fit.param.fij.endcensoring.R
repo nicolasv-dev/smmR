@@ -65,9 +65,9 @@
               maskNbijk <- counting$Nbijk[i, j, ] != 0
               
               if (distr[i, j] == "dweibull") {
-                fv[j, maskNijk] <- log(ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-                Fv[j, maskNbijk] <- log(1 - pdweibull(x = (1:kmax)[maskNbijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-                fv2[j, ] <- ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+                fv[j, maskNijk] <- log(.ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+                Fv[j, maskNbijk] <- log(1 - .pdweibull(x = (1:kmax)[maskNbijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+                fv2[j, ] <- .ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
                 skipindex <- skipindex + 2
               } else if (distr[i, j] == "geom") {
                 fv[j, maskNijk] <- dgeom(x = (0:(kmax - 1))[maskNijk], prob = par[skipindex], log = TRUE)
@@ -118,8 +118,8 @@
               maskNijk <- counting$Nijk[i, j, ] != 0
               
               if (distr[i, j] == "dweibull") {
-                fv[j, maskNijk] <- log(ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-                fv2[j, ] <- ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+                fv[j, maskNijk] <- log(.ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+                fv2[j, ] <- .ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
                 skipindex <- skipindex + 2
               } else if (distr[i, j] == "geom") {
                 fv[j, maskNijk] <- dgeom(x = (0:(kmax - 1))[maskNijk], prob = par[skipindex], log = TRUE)
@@ -236,9 +236,9 @@
             maskNbijk <- counting$Nbijk[i, j, ] != 0
             
             if (distr[i, j] == "dweibull") {
-              fv[j, maskNijk] <- log(ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-              Fv[j, maskNbijk] <- log(1 - pdweibull(x = (1:kmax)[maskNbijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-              fv2[j, ] <- ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+              fv[j, maskNijk] <- log(.ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+              Fv[j, maskNbijk] <- log(1 - .pdweibull(x = (1:kmax)[maskNbijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+              fv2[j, ] <- .ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
               skipindex <- skipindex + 2
             } else if (distr[i, j] == "geom") {
               fv[j, maskNijk] <- dgeom(x = (0:(kmax - 1))[maskNijk], prob = par[skipindex], log = TRUE)
@@ -294,8 +294,8 @@
             maskNijk <- counting$Nijk[i, j, ] != 0
             
             if (distr[i, j] == "dweibull") {
-              fv[j, maskNijk] <- log(ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-              fv2[j, ] <- ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+              fv[j, maskNijk] <- log(.ddweibull(x = (1:kmax)[maskNijk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+              fv2[j, ] <- .ddweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
               skipindex <- skipindex + 2
             } else if (distr[i, j] == "geom") {
               fv[j, maskNijk] <- dgeom(x = (0:(kmax - 1))[maskNijk], prob = par[skipindex], log = TRUE)

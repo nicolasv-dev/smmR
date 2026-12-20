@@ -8,7 +8,7 @@
     mask <- counting$Njk[j, ] != 0
     kmask <- (1:kmax)[mask]
     fk <- rep.int(x = 0, times = kmax)
-    fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+    fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
     
     return(-(sum(counting$Njk[j, ] * fk)))
   }
@@ -39,12 +39,12 @@
       mask <- counting$Njk[j, ] != 0
       kmask <- (1:kmax)[mask]
       fk <- rep.int(x = 0, times = kmax)
-      fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       mask <- counting$Nbjk[j, ] != 0
       kmask <- (1:kmax)[mask]
       Fk <- rep.int(x = 0, times = kmax)
-      Fk[mask] <- log(1 - pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      Fk[mask] <- log(1 - .pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       return(-(sum(counting$Njk[j, ] * fk) + sum(counting$Nbjk[j, ] * Fk)))
     }

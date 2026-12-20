@@ -52,6 +52,22 @@
 
 ## Bug fixes
 
+* Discrete Weibull distribution (`distr = "dweibull"`): the estimation failed
+  ("non-numeric argument to binary operator") when a state had no censored
+  sojourn, because `DiscreteWeibull::pdweibull()` and `ddweibull()` return
+  `list()` instead of `numeric(0)` for an empty argument. The package now uses
+  internal wrappers that return `numeric(0)`.
+
+* Type `"fj"` with censoring at the end (`cens.end = TRUE`, s > 2): the joint
+  maximization over the transition matrix and the sojourn time parameters
+  (Nelder-Mead in dimension s (s - 2) + number of parameters) could stop far
+  from the maximum, so that the log-likelihood of `"fj"` could be lower than
+  the one of the nested model `"f"`. The transition probabilities now start
+  from their observed frequencies (instead of the uniform distribution), and
+  the Nelder-Mead solution is refined by BFGS on an unconstrained
+  parametrization (softmax of the rows of the transition matrix, log and logit
+  of the parameters).
+
 * Log-likelihood of the censored semi-Markov models (`logLik()`, `AIC()`,
   `BIC()`, `anova()`, `summary()`, `vcov()` and the estimation), rewritten
   in one function shared by the parametric and the non-parametric models,
