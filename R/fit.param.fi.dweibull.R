@@ -8,7 +8,7 @@
     mask <- counting$Nik[i, ] != 0
     kmask <- (1:kmax)[mask]
     fk <- rep.int(x = 0, times = kmax)
-    fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+    fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
     
     return(-(sum(counting$Nik[i, ] * fk)))
   }
@@ -39,12 +39,12 @@
       mask <- counting$Nik[i, ] != 0
       kmask <- (1:kmax)[mask]
       fk <- rep.int(x = 0, times = kmax)
-      fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       mask <- counting$Neik[i, ] != 0
       kmask <- (1:kmax)[mask]
       Fk <- rep.int(x = 0, times = kmax)
-      Fk[mask] <- log(1 - pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      Fk[mask] <- log(1 - .pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       return(-(sum(counting$Nik[i, ] * fk) + sum(counting$Neik[i, ] * Fk)))
     }
@@ -65,12 +65,12 @@
       mask <- counting$Nik[i, ] != 0
       kmask <- (1:kmax)[mask]
       fk <- rep.int(x = 0, times = kmax)
-      fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       mask <- counting$Nbik[i, ] != 0
       kmask <- (1:kmax)[mask]
       Fk <- rep.int(x = 0, times = kmax)
-      Fk[mask] <- log(1 - pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      Fk[mask] <- log(1 - .pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       return(-(sum(counting$Nik[i, ] * fk) + sum(counting$Nbik[i, ] * Fk)))
     }
@@ -91,12 +91,12 @@
       mask <- counting$Nik[i, ] != 0
       kmask <- (1:kmax)[mask]
       fk <- rep.int(x = 0, times = kmax)
-      fk[mask] <- log(ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      fk[mask] <- log(.ddweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       mask <- counting$Nebik[i, ] != 0
       kmask <- (1:kmax)[mask]
       Fk <- rep.int(x = 0, times = kmax)
-      Fk[mask] <- log(1 - pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
+      Fk[mask] <- log(1 - .pdweibull(x = kmask, q = par[1], beta = par[2], zero = FALSE))
       
       return(-(sum(counting$Nik[i, ] * fk) + sum(counting$Nebik[i, ] * Fk)))
     }

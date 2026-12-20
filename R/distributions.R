@@ -48,7 +48,7 @@
 .registerDistribution(list(
   name = "dweibull", description = "Discrete Weibull", npar = 2,
   parnames = c("q", "beta"), lower = c(0, 0), upper = c(1, Inf),
-  d = function(k, par) DiscreteWeibull::ddweibull(x = k, q = par[1], beta = par[2], zero = FALSE),
+  d = function(k, par) .ddweibull(x = k, q = par[1], beta = par[2], zero = FALSE),
   q = function(p, par) DiscreteWeibull::qdweibull(p = p, q = par[1], beta = par[2], zero = FALSE),
   continuous = TRUE, builtin = TRUE, code = 3L))
 

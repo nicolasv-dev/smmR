@@ -133,7 +133,7 @@
 }
 
 .ddweibull <- function(x, q, beta) {
-  return(ddweibull(x = x, q = q, beta = beta, zero = FALSE))
+  return(.ddweibull(x = x, q = q, beta = beta, zero = FALSE))
 }
 
 ## __________________________________________________________
@@ -351,4 +351,19 @@
   } else {
     assign(".Random.seed", state, envir = globalenv())
   }
+}
+
+
+## DiscreteWeibull::ddweibull() and pdweibull() are vectorized with mapply() and return list()
+## (not numeric(0)) for an empty 'x', which broke the computations, e.g. the censored terms of a
+## state without censored sojourns ("argument non numerique pour un operateur binaire"):
+## these wrappers return numeric(0) for an empty 'x'
+.ddweibull <- function(x, q, beta, zero = FALSE) {
+  if (length(x) == 0L) return(numeric(0))
+  DiscreteWeibull::ddweibull(x = x, q = q, beta = beta, zero = zero)
+}
+
+.pdweibull <- function(x, q, beta, zero = FALSE) {
+  if (length(x) == 0L) return(numeric(0))
+  DiscreteWeibull::pdweibull(x = x, q = q, beta = beta, zero = zero)
 }

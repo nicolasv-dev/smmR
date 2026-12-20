@@ -58,8 +58,8 @@
                 maskNeNb <- (counting$Nbjk[j, ] + counting$Neik[abs(j - 3), ]) != 0
                 
                 if (distr[j] == "dweibull") {
-                  fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-                  Fv[j, maskNeNb] <- log(1 - pdweibull(x = (1:kmax)[maskNeNb], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
+                  fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+                  Fv[j, maskNeNb] <- log(1 - .pdweibull(x = (1:kmax)[maskNeNb], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
                   skipindex <- skipindex + 2
                 } else if (distr[j] == "geom") {
                   fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -96,8 +96,8 @@
                 maskNeik <- counting$Neik[abs(j - 3), ] != 0
                 
                 if (distr[j] == "dweibull") {
-                  fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-                  Fv[j, maskNeik] <- log(1 - pdweibull(x = (1:kmax)[maskNeik], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
+                  fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+                  Fv[j, maskNeik] <- log(1 - .pdweibull(x = (1:kmax)[maskNeik], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
                   skipindex <- skipindex + 2
                 } else if (distr[j] == "geom") {
                   fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -197,8 +197,8 @@
             maskNeNb <- (counting$Nbjk[j, ] + counting$Neik[abs(j - 3), ]) != 0
             
             if (distr[j] == "dweibull") {
-              fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-              Fv[j, maskNeNb] <- log(1 - pdweibull(x = (1:kmax)[maskNeNb], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
+              fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+              Fv[j, maskNeNb] <- log(1 - .pdweibull(x = (1:kmax)[maskNeNb], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
               skipindex <- skipindex + 2
             } else if (distr[j] == "geom") {
               fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -236,8 +236,8 @@
             maskNeik <- counting$Neik[abs(j - 3), ] != 0
             
             if (distr[j] == "dweibull") {
-              fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-              Fv[j, maskNeik] <- log(1 - pdweibull(x = (1:kmax)[maskNeik], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
+              fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+              Fv[j, maskNeik] <- log(1 - .pdweibull(x = (1:kmax)[maskNeik], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
               skipindex <- skipindex + 2
             } else if (distr[j] == "geom") {
               fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -361,9 +361,9 @@
           maskNbjk <- counting$Nbjk[j, ] != 0
           
           if (distr[j] == "dweibull") {
-            fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-            Fv[j, maskNbjk] <- log(1 - pdweibull(x = (1:kmax)[maskNbjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
-            Fv2[j, ] <- 1 - pdweibull(x = (1:kmax), q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+            fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+            Fv[j, maskNbjk] <- log(1 - .pdweibull(x = (1:kmax)[maskNbjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE) + .Machine$double.xmin)
+            Fv2[j, ] <- 1 - .pdweibull(x = (1:kmax), q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
             skipindex <- skipindex + 2
           } else if (distr[j] == "geom") {
             fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -413,8 +413,8 @@
           maskNjk <- counting$Njk[j, ] != 0
           
           if (distr[j] == "dweibull") {
-            fv[j, maskNjk] <- log(ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
-            Fv2[j, ] <- 1 - pdweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
+            fv[j, maskNjk] <- log(.ddweibull(x = (1:kmax)[maskNjk], q = par[skipindex], beta = par[skipindex + 1], zero = FALSE))
+            Fv2[j, ] <- 1 - .pdweibull(x = 1:kmax, q = par[skipindex], beta = par[skipindex + 1], zero = FALSE)
             skipindex <- skipindex + 2
           } else if (distr[j] == "geom") {
             fv[j, maskNjk] <- dgeom(x = (0:(kmax - 1))[maskNjk], prob = par[skipindex], log = TRUE)
@@ -501,14 +501,27 @@
       c4 <- c(c0, c1, c2)
     }
     
+    # Starting values of the transition probabilities: observed frequencies (the s - 2 first
+    # off-diagonal probabilities of each row), kept inside the constraints
+    pemp <- counting$Nij / pmax(rowSums(counting$Nij), 1)
+    p0 <- as.vector(t(t(sapply(1:s, function(i) {
+      v <- pmax(pemp[i, -i], 1e-3)
+      v <- v / sum(v) * (1 - 1e-3)
+      v[1:(s - 2)]
+    }))))
+    
     mle <-
       constrOptim(
-        theta = c(rep(1 / (s - 1), s * (s - 2)), theta0),
+        theta = c(p0, theta0),
         f = logLik,
         ui = u4,
         ci = c4,
         method = "Nelder-Mead"
       )
+    
+    # The Nelder-Mead solution may stop far from the maximum (36 parameters for s = 6 and
+    # 2-parameter laws): refinement by BFGS on an unconstrained parametrization
+    mle <- .fj.refine(mle, logLik, s, distr)
     
     # Rebuild parameters
     parpuv <- matrix(mle$par[1:(s * (s - 2))], nrow = s, ncol = s - 2, byrow = TRUE)
