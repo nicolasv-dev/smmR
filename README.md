@@ -1,6 +1,6 @@
 # smmR: Simulation, Estimation and Reliability of Semi-Markov Models
 
-[![PLMLab build status](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/badges/master/pipeline.svg)](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/-/pipelines) [![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR) [![Website](https://img.shields.io/badge/website-pkgdown-blue)](https://lmrs.pages.math.cnrs.fr/statistique/smmR/)
+[![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR) [![Website](https://img.shields.io/badge/website-pkgdown-blue)](https://lmrs.pages.math.cnrs.fr/statistique/smmR/)
 
 **smmR** performs the simulation, the parametric and non-parametric estimation
 and the reliability analysis of multi-state discrete-time semi-Markov models,
@@ -42,11 +42,11 @@ From CRAN:
 install.packages("smmR")
 ```
 
-Development version, from PLMLab:
+Development version, from GitHub:
 
 ```r
 # install.packages("remotes")
-remotes::install_git("https://plmlab.math.cnrs.fr/lmrs/statistique/smmR")
+remotes::install_github("nicolasv-dev/smmR")
 ```
 
 ## Quickstart
@@ -120,7 +120,7 @@ R Package for Estimation and Simulation of Discrete-time Semi-Markov Models.
 
 Contributions to this package are warmly welcome. Do not hesitate to open an issue to discuss new features.
 
-The reference repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/smmR/). It is mirrored on [GitHub](https://github.com/nicolasv-dev/smmR), where anyone can [open an issue](https://github.com/nicolasv-dev/smmR/issues) to report a problem, ask a question or propose a change. Bug reports and questions can also be sent to the maintainer (see the `DESCRIPTION` file).
+The package is developed on [GitHub](https://github.com/nicolasv-dev/smmR), where anyone can [open an issue](https://github.com/nicolasv-dev/smmR/issues) to report a problem, ask a question or propose a change. Bug reports and questions can also be sent to the maintainer (see the `DESCRIPTION` file).
 
 If you want to contribute to the code, you can fork the repository, make some changes and create a pull request to have them integrated into the package. You can use the `devtools::check()` function in order to verify that tests are still passing. See also the [contributing guidelines](https://github.com/nicolasv-dev/smmR/blob/master/CONTRIBUTING.md).
 

@@ -32,7 +32,7 @@ called when the package is loaded.
 ## Test environments
 
 * local: Ubuntu 22.04, R 4.6.2 (R CMD check --as-cran, with the remote checks)
-* GitLab CI (plmlab): rocker devcontainer tidyverse
+* GitLab CI: rocker devcontainer tidyverse
 * win-builder: R-devel (Windows), to be run before the submission
 
 ## Reverse dependencies
