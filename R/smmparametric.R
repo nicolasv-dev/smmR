@@ -821,7 +821,7 @@ plot.smmparametric <- function(x, i, j, klim = NULL, ...) {
 
 #' @rdname simulate.smm
 #' @export
-simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
+simulate.smmparametric <- function(object, nsim = 1, seed = NULL, sequence_size = NULL, ...) {
   
   ###########################################################
   ###########################################################
@@ -838,12 +838,11 @@ simulate.smmparametric <- function(object, nsim = 1, seed = NULL, ...) {
   ###########################################################
   
   #############################
-  # Checking parameter nsim
+  # Checking parameters nsim and sequence_size
   #############################
   
-  if (!all(is.numeric(nsim), is.vector(nsim), !anyNA(nsim), nsim > 0, (nsim %% 1) == 0)) {
-    stop("'nsim' must be a strictly positive integer or a vector of striclty positive integers")
-  }
+  .noDots(...)
+  nsim <- .simulationLengths(nsim, sequence_size)
   
   #############################
   # Checking parameter seed

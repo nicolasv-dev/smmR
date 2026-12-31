@@ -19,7 +19,7 @@ test_that("Function mm() @ L36", {
 })
 
 
-test_that("Function simulate.mm() @ L277", {
+test_that("Function simulate.mm() @ L281", {
   
   states <- c("a", "c", "g", "t")
   s <- length(states)

@@ -99,6 +99,13 @@ get.f <- function(x, k) {
 #'     for `"fij"`, \eqn{s (k_{max} - 1)}{s (kmax - 1)} for `"fi"` and
 #'     `"fj"`, and \eqn{k_{max} - 1}{kmax - 1} for `"f"`.
 #'
+#'   For the semi-Markov models, the transition probabilities of the embedded
+#'   Markov chain are not counted. This constant has no effect on the comparison
+#'   of semi-Markov models on the same states, but it must be added
+#'   (\eqn{s (s - 2)}{s (s - 2)} if all the transitions between different states are
+#'   possible) to compare the AIC or the BIC of a semi-Markov model with those of
+#'   a Markov chain (`mm`) or of a model of another package which counts them.
+#'
 #' @param x An object of S3 class `mm`, `mmfit`, `smm` ([smmparametric] or
 #'   [smmnonparametric]) or `smmfit`.
 #'
@@ -528,9 +535,15 @@ meanRecurrenceTimes <- function(x, klim = 10000) {
 #' # Estimated reliability with asymptotic confidence intervals
 #' head(reliability(est, k = 10, upstates = c("a", "b")))
 #'
+#'
+#' @param ... Arguments of the methods of other packages: an unknown argument is an
+#'   error for the models of smmR.
+#' @note drimmR has a generic function with the same name for drifting Markov
+#'   models. The methods of smmR are declared to both generic functions, so that
+#'   the two packages can be attached together in any order.
 #' @export
-#' 
-reliability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#'
+reliability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
   UseMethod("reliability", x)
 }
 
@@ -619,9 +632,15 @@ reliability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
 #' # Up states "a" and "b", down state "c"
 #' maintainability(x, k = 10, upstates = c("a", "b"))
 #'
+#'
+#' @param ... Arguments of the methods of other packages: an unknown argument is an
+#'   error for the models of smmR.
+#' @note drimmR has a generic function with the same name for drifting Markov
+#'   models. The methods of smmR are declared to both generic functions, so that
+#'   the two packages can be attached together in any order.
 #' @export
-#' 
-maintainability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#'
+maintainability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
   UseMethod("maintainability", x)
 }
 
@@ -716,9 +735,15 @@ maintainability <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
 #' # Estimated availability with asymptotic confidence intervals
 #' head(availability(est, k = 10, upstates = c("a", "b")))
 #'
+#'
+#' @param ... Arguments of the methods of other packages: an unknown argument is an
+#'   error for the models of smmR.
+#' @note drimmR has a generic function with the same name for drifting Markov
+#'   models. The methods of smmR are declared to both generic functions, so that
+#'   the two packages can be attached together in any order.
 #' @export
-#' 
-availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#'
+availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
   UseMethod("availability", x)
 }
 
@@ -999,9 +1024,15 @@ availability <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) 
 #' failureRate(x, k = 10, upstates = c("a", "b"), failure.rate = "BMP")
 #' failureRate(x, k = 10, upstates = c("a", "b"), failure.rate = "RG")
 #'
+#'
+#' @param ... Arguments of the methods of other packages: an unknown argument is an
+#'   error for the models of smmR.
+#' @note drimmR has a generic function with the same name for drifting Markov
+#'   models. The methods of smmR are declared to both generic functions, so that
+#'   the two packages can be attached together in any order.
 #' @export
-#' 
-failureRate <- function(x, k, upstates = x$states, failure.rate = c("BMP", "RG"), level = 0.95, epsilon = 1e-3, klim = 10000) {
+#'
+failureRate <- function(x, k, upstates = x$states, failure.rate = c("BMP", "RG"), level = 0.95, epsilon = 1e-3, klim = 10000, ...) {
   UseMethod("failureRate", x)
 }
 

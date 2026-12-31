@@ -7,7 +7,8 @@
 fitmm(sequences, states, k = 1, init.estim = "mle")
 }
 \arguments{
-\item{sequences}{A list of vectors representing the sequences.}
+\item{sequences}{A list of vectors representing the sequences, or a vector
+for a single sequence.}
 
 \item{states}{Vector of state space (of length s).}
 

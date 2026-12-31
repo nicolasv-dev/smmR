@@ -279,13 +279,59 @@
 }
 
 ## __________________________________________________________
-## .asSequences: sequences given as factors are converted to character vectors
+## .asSequences: a single sequence given as a vector is put in a list; the
+## sequences given as factors are converted to character vectors, and the
+## attributes of vectors with a class (SeqFastadna of seqinr) are removed
 ## __________________________________________________________
 .asSequences <- function(sequences) {
+  if (is.atomic(sequences) && !is.null(sequences) && is.null(dim(sequences))) {
+    sequences <- list(sequences)
+  }
   if (is.list(sequences)) {
-    sequences <- lapply(sequences, function(x) if (is.factor(x)) as.character(x) else x)
+    sequences <- lapply(sequences, function(x) {
+      if (is.factor(x)) return(as.character(x))
+      if (is.atomic(x) && !is.null(x) && is.null(dim(x)) && !is.vector(x)) return(as.vector(x))
+      x
+    })
   }
   sequences
+}
+
+## __________________________________________________________
+## .noDots: error for the unknown arguments given to a method
+## __________________________________________________________
+.noDots <- function(...) {
+  if (...length() > 0) {
+    nms <- names(list(...))
+    if (is.null(nms)) nms <- rep("", ...length())
+    stop("unused argument(s): ", paste(ifelse(nzchar(nms), nms, "(without name)"), collapse = ", "),
+         call. = FALSE)
+  }
+}
+
+## __________________________________________________________
+## .simulationLengths: lengths of the sequences to simulate. With
+## 'sequence_size', 'nsim' is the number of sequences; without it, 'nsim'
+## gives the lengths
+## __________________________________________________________
+.simulationLengths <- function(nsim, sequence_size = NULL) {
+  
+  positive <- function(x) {
+    is.numeric(x) && is.vector(x) && length(x) > 0 && !anyNA(x) && all(x > 0) && all(x %% 1 == 0)
+  }
+  
+  if (!positive(nsim)) {
+    stop("'nsim' must be a strictly positive integer or a vector of strictly positive integers")
+  }
+  if (is.null(sequence_size)) return(nsim)
+  
+  if (length(nsim) != 1) {
+    stop("'nsim' must be a single integer, the number of sequences, when 'sequence_size' is given")
+  }
+  if (!positive(sequence_size) || !(length(sequence_size) %in% c(1, nsim))) {
+    stop("'sequence_size' must be a strictly positive integer or a vector of 'nsim' strictly positive integers")
+  }
+  rep_len(sequence_size, nsim)
 }
 
 ## __________________________________________________________

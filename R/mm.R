@@ -243,14 +243,18 @@ logLik.mm <- function(object, ...) {
 #' 
 #' @param object An object of class [mm].
 #' @param nsim An integer or vector of integers (for multiple sequences) 
-#'   specifying the length of the sequence(s).
+#'   specifying the length of the sequence(s), unless
+#'   `sequence_size` is given.
 #' @param seed Optional. Seed of the random number generator (an integer
 #'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
 #'   and the state of the random number generator of the session is restored
 #'   after the simulation. If no `seed` is given, the seed is drawn from the
 #'   random number generator of the session, so that `set.seed()` makes the
 #'   simulation reproducible.
-#' @param ... further arguments passed to or from other methods.
+#' @param sequence_size Optional. If it is given, `nsim` is the number of
+#'   sequences and `sequence_size` their length: a positive integer, or a vector
+#'   of `nsim` positive integers (one length per sequence).
+#' @param ... Not used: an unknown argument is an error.
 #' @return A list of vectors representing the sequences.
 #' 
 #' @seealso [mm], [fitmm]
@@ -274,15 +278,14 @@ logLik.mm <- function(object, ...) {
 #' expect_equal(sapply(seqs, length), c(1000, 10000, 2000))
 #' expect_equal(seqs[[1]][995:1000], c("g","c","a","c","a","t"))
 #'
-simulate.mm <- function(object, nsim = 1, seed = NULL, ...) {
+simulate.mm <- function(object, nsim = 1, seed = NULL, sequence_size = NULL, ...) {
   
   #############################
-  # Checking parameter nsim
+  # Checking parameters nsim and sequence_size
   #############################
   
-  if (!all(is.numeric(nsim), is.vector(nsim), !anyNA(nsim), nsim > 0, (nsim %% 1) == 0)) {
-    stop("'nsim' must be a strictly positive integer or a vector of striclty positive integers")
-  }
+  .noDots(...)
+  nsim <- .simulationLengths(nsim, sequence_size)
   
   #############################
   # Checking parameter seed

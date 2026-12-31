@@ -37,6 +37,13 @@ sojourn time \eqn{k_{max}}{kmax}: \eqn{s (s - 2) (k_{max} - 1)}{s (s - 2) (kmax 
 for \code{"fij"}, \eqn{s (k_{max} - 1)}{s (kmax - 1)} for \code{"fi"} and
 \code{"fj"}, and \eqn{k_{max} - 1}{kmax - 1} for \code{"f"}.
 }
+
+For the semi-Markov models, the transition probabilities of the embedded
+Markov chain are not counted. This constant has no effect on the comparison
+of semi-Markov models on the same states, but it must be added
+(\eqn{s (s - 2)}{s (s - 2)} if all the transitions between different states are
+possible) to compare the AIC or the BIC of a semi-Markov model with those of
+a Markov chain (\code{mm}) or of a model of another package which counts them.
 }
 \examples{
 # Markov chain of order 2 on 2 states: (2 - 1) * 2^2 = 4 parameters

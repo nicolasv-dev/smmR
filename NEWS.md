@@ -45,6 +45,20 @@
 
 ## New features
 
+* `simulate()` has a new argument `sequence_size`: `simulate(x, nsim = 3,
+  sequence_size = 1000)` simulates 3 sequences of length 1000, as in drimmR.
+  Without it, `nsim` still gives the lengths of the sequences. An unknown
+  argument is now an error.
+
+* A single sequence can be given as a vector to `fitmm()`, `fitsmm()`,
+  `logLik()`, `get.processes()` and `get.Niuj()`, instead of a list of one
+  vector. The sequences read by seqinr (class `SeqFastadna`) are accepted.
+
+* smmR and drimmR can be attached together, in any order: the methods of
+  `reliability()`, `availability()`, `maintainability()` and `failureRate()`
+  are declared to the generic functions of both packages, which have the same
+  names (with drimmR 1.2.1 or later). R (>= 3.6.0) is required.
+
 * Non-parametric estimation censored at the beginning (`cens.beg = TRUE`):
   Kaplan-Meier estimators for the four types of sojourn times, and for the
   types `"fi"` and `"f"` also with `cens.end = TRUE`. The types `"fij"` and

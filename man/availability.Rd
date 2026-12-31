@@ -4,7 +4,7 @@
 \alias{availability}
 \title{Availability Function}
 \usage{
-availability(x, k, upstates = x$states, level = 0.95, klim = 10000)
+availability(x, k, upstates = x$states, level = 0.95, klim = 10000, ...)
 }
 \arguments{
 \item{x}{An object of S3 class \code{smmfit} or \code{smm}.}
@@ -20,6 +20,9 @@ for an object \code{x} of class \code{smmfit}.}
 \item{klim}{Optional. The time horizon used to approximate the series in the
 computation of the mean sojourn times vector \eqn{m} (cf.
 \link{meanSojournTimes} function) for the asymptotic variance.}
+
+\item{...}{Arguments of the methods of other packages: an unknown argument is an
+error for the models of smmR.}
 }
 \value{
 A matrix with \eqn{k + 1} rows, and with columns giving values of
@@ -76,6 +79,11 @@ system at time \eqn{k \in \mathbb{N}}, given that it starts in state \eqn{i \in 
 
 \deqn{A_i(k) = P(Z_k \in U | Z_0 = i).}
 }
+\note{
+drimmR has a generic function with the same name for drifting Markov
+models. The methods of smmR are declared to both generic functions, so that
+the two packages can be attached together in any order.
+}
 \examples{
 states <- c("a", "b", "c")
 ptrans <- matrix(c(0, 0.6, 0.4,
@@ -97,6 +105,7 @@ est <- fitsmm(sequences = seqs, states = states, type.sojourn = "fi",
 
 # Estimated availability with asymptotic confidence intervals
 head(availability(est, k = 10, upstates = c("a", "b")))
+
 
 }
 \references{

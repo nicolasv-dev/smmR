@@ -8,7 +8,7 @@ get.Niuj(sequences)
 }
 \arguments{
 \item{sequences}{A list of vectors (of characters or numbers) representing
-the observed sequences of states.}
+the observed sequences of states, or a vector for a single sequence.}
 }
 \value{
 A numeric array of dimension \eqn{(s, k_{max}, s)}{(s, kmax, s)},

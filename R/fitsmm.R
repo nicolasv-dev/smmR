@@ -159,7 +159,8 @@
 #' these non-parametric asymptotic variances: they do not take the parametric
 #' form of the model into account.
 #' 
-#' @param sequences A list of vectors representing the sequences.
+#' @param sequences A list of vectors representing the sequences, or a vector
+#'   for a single sequence.
 #' @param states Vector of state space (of length s).
 #' @param type.sojourn Type of sojourn time (for more explanations, see Details).
 #' @param distr By default `"nonparametric"` for the non-parametric estimation 

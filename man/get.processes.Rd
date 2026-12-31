@@ -8,7 +8,7 @@ get.processes(sequences)
 }
 \arguments{
 \item{sequences}{A list of vectors (of characters or numbers) representing
-the observed sequences of states.}
+the observed sequences of states, or a vector for a single sequence.}
 }
 \value{
 A list with the following components:

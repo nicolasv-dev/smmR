@@ -4,13 +4,14 @@
 \alias{simulate.mmfit}
 \title{Simulates Markov chains}
 \usage{
-\method{simulate}{mmfit}(object, nsim = 1, seed = NULL, ...)
+\method{simulate}{mmfit}(object, nsim = 1, seed = NULL, sequence_size = NULL, ...)
 }
 \arguments{
 \item{object}{An object of class \code{mmfit}.}
 
 \item{nsim}{An integer or vector of integers (for multiple sequences)
-specifying the length of the sequence(s).}
+specifying the length of the sequence(s), unless
+\code{sequence_size} is given.}
 
 \item{seed}{Optional. Seed of the random number generator (an integer
 between 0 and \code{.Machine$integer.max}): the simulation is reproducible,
@@ -19,7 +20,11 @@ after the simulation. If no \code{seed} is given, the seed is drawn from the
 random number generator of the session, so that \code{set.seed()} makes the
 simulation reproducible.}
 
-\item{...}{further arguments passed to or from other methods.}
+\item{sequence_size}{Optional. If it is given, \code{nsim} is the number of
+sequences and \code{sequence_size} their length: a positive integer, or a vector
+of \code{nsim} positive integers (one length per sequence).}
+
+\item{...}{Not used: an unknown argument is an error.}
 }
 \value{
 A list of vectors representing the sequences.

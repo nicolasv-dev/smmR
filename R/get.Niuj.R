@@ -28,7 +28,7 @@
 #'   (`unique(unlist(sequences))`), as in [get.processes].
 #'
 #' @param sequences A list of vectors (of characters or numbers) representing
-#'   the observed sequences of states.
+#'   the observed sequences of states, or a vector for a single sequence.
 #'
 #' @return A numeric array of dimension \eqn{(s, k_{max}, s)}{(s, kmax, s)},
 #'   where \eqn{s} is the number of distinct observed states and

@@ -495,7 +495,10 @@ meanRecurrenceTimes.smm <- function(x, klim = 10000) {
 
 
 #' @export
-reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#' @rawNamespace S3method(drimmR::reliability, smm)
+reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
+  
+  .noDots(...)
   
   #############################
   # Checking parameters k
@@ -587,7 +590,10 @@ reliability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 1000
 
 
 #' @export
-maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#' @rawNamespace S3method(drimmR::maintainability, smm)
+maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
+  
+  .noDots(...)
   
   #############################
   # Checking parameters k
@@ -652,7 +658,10 @@ maintainability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 
 
 
 #' @export
-availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000) {
+#' @rawNamespace S3method(drimmR::availability, smm)
+availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 10000, ...) {
+  
+  .noDots(...)
   
   #############################
   # Checking parameters k
@@ -814,7 +823,10 @@ availability.smm <- function(x, k, upstates = x$states, level = 0.95, klim = 100
 
 
 #' @export
-failureRate.smm <- function(x, k, upstates = x$states, failure.rate = c("BMP", "RG"), level = 0.95, epsilon = 1e-3, klim = 10000) {
+#' @rawNamespace S3method(drimmR::failureRate, smm)
+failureRate.smm <- function(x, k, upstates = x$states, failure.rate = c("BMP", "RG"), level = 0.95, epsilon = 1e-3, klim = 10000, ...) {
+  
+  .noDots(...)
   
   #############################
   # Checking parameters failure.rate
@@ -1005,7 +1017,8 @@ NULL
 #' @param object An object of S3 class `smm` (inheriting from the S3 class 
 #'   [smmnonparametric] or [smmparametric]).
 #' @param nsim An integer or vector of integers (for multiple sequences) 
-#'   specifying the length of the sequence(s) (see Details: without
+#'   specifying the length of the sequence(s), unless
+#'   `sequence_size` is given (see Details: without
 #'   censoring, the sequences can be longer).
 #' @param seed Optional. Seed of the random number generator (an integer
 #'   between 0 and `.Machine$integer.max`): the simulation is reproducible,
@@ -1013,7 +1026,10 @@ NULL
 #'   after the simulation. If no `seed` is given, the seed is drawn from the
 #'   random number generator of the session, so that `set.seed()` makes the
 #'   simulation reproducible.
-#' @param ... further arguments passed to or from other methods.
+#' @param sequence_size Optional. If it is given, `nsim` is the number of
+#'   sequences and `sequence_size` their length: a positive integer, or a vector
+#'   of `nsim` positive integers (one length per sequence).
+#' @param ... Not used: an unknown argument is an error.
 #' @return A list of vectors representing the sequences.
 #' 
 #' @seealso [smmparametric], [smmnonparametric], [fitsmm]

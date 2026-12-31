@@ -30,7 +30,7 @@
 #'   (`unique(unlist(sequences))`), not in alphabetical order.
 #'
 #' @param sequences A list of vectors (of characters or numbers) representing
-#'   the observed sequences of states.
+#'   the observed sequences of states, or a vector for a single sequence.
 #'
 #' @return A list with the following components:
 #'   \item{s}{Number of distinct observed states;}

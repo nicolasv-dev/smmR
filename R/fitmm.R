@@ -47,7 +47,8 @@
 #'       equal to \eqn{1 / s}, with \eqn{s}, the number of states.}
 #'  }
 #'  
-#' @param sequences A list of vectors representing the sequences.
+#' @param sequences A list of vectors representing the sequences, or a vector
+#'   for a single sequence.
 #' @param states Vector of state space (of length s).
 #' @param k Order of the Markov chain.
 #' @param init.estim Optional. `init.estim` gives the method used to estimate 
