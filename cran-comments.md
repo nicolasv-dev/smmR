@@ -11,6 +11,8 @@ smmR 1.1.0 is a minor release (see NEWS.md):
   `smmDistribution()`, which declares new sojourn time distributions;
 * the log-likelihood of the censored models is corrected (and checked against
   an independent computation), as well as several reliability indicators;
+* `fitmm()` gave a wrong transition matrix when the states were not given in
+  alphabetical order: this bug, also present in the version on CRAN, is fixed;
 * the number of parameters used by the AIC and the BIC of the semi-Markov models
   now includes the transition probabilities;
 * non-parametric estimation with censoring at the beginning;
