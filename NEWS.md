@@ -81,6 +81,20 @@
 
 ## Bug fixes
 
+* `fitmm()`: **wrong transition matrix** when the states were not given in
+  alphabetical order (for example `states = c("up", "down")`), or when they
+  mix upper and lower case letters, depending on the language of the system:
+  the rows and the columns were in the alphabetical order, with the names in
+  the order of `states`. The log-likelihood of a Markov model on given
+  sequences (`logLik()` of a model specified by `mm()`), and the initial
+  distributions `"freq"` and `"prod"`, were wrong in the same case. The
+  results for states in alphabetical order are unchanged. The semi-Markov
+  models (`fitsmm()`) are not concerned.
+
+* `fitmm(init.estim = "freq")` with k > 1 and several sequences: the words
+  are counted in each sequence (words across two successive sequences were
+  also counted).
+
 * `fitsmm()` with two states and censoring at the end failed for a geometric
   or Poisson distribution with the type `"fij"`, and with the type `"fj"` when
   the other distribution is uniform.

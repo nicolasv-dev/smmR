@@ -75,6 +75,28 @@ processesSemiMarkov <- function(sequences, states, verbose = TRUE) {
 }
 
 
+#' Number of occurrences of the words of length k in a sequence
+#' 
+#' @param ind The sequence, given by the indices (1, ..., s) of its states.
+#' @return A vector of length s ^ k, in the order of the rows of the transition 
+#'   matrix of a Markov model of order k (the first state of the word is the 
+#'   most significant).
+#' 
+#' @noRd
+#' 
+.countWords <- function(ind, s, k) {
+  
+  n <- length(ind)
+  code <- ind - 1
+  for (j in seq_len(k - 1)) {
+    code <- code * s + ind[seq_len(n) + j] - 1 # NA for the last positions
+  }
+  
+  return(tabulate(code + 1, nbins = s ^ k))
+  
+}
+
+
 #' Compute processes and counting processes for Markov models
 #' 
 #' @description Compute counting processes.
@@ -98,9 +120,12 @@ processesMarkov <- function(sequences, states, k, verbose = TRUE) {
   
   for (i in 1:L) {
     
-    Nijl[, , i] <- matrix(count(seq = sequences[[i]], wordsize = k + 1, alphabet = states), byrow = TRUE, ncol = s)
+    # The words are counted with their indices, and not as character strings:
+    # the order of the states is the one given by the user
+    ind <- match(sequences[[i]], states)
+    Nijl[, , i] <- matrix(.countWords(ind, s = s, k = k + 1), byrow = TRUE, ncol = s)
     
-    Nstarti[which(words(length = k, alphabet = states) == c2s(sequences[[i]][1:k]))] <- Nstarti[which(words(length = k, alphabet = states) == c2s(sequences[[i]][1:k]))] + 1
+    Nstarti <- Nstarti + .countWords(ind[1:k], s = s, k = k)
     
   }
   

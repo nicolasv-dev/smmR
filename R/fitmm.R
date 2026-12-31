@@ -163,10 +163,11 @@ fitmm <- function(sequences, states, k = 1, init.estim = "mle") {
         init <- .stationaryDistribution(ptrans = .blockMatrix(ptrans = ptrans))
       }
     } else if (init.estim == "freq") {
-      Nstart <- as.vector(count(seq = unlist(sequences), wordsize = k, alphabet = states))
+      # words counted in each sequence (not across two successive sequences)
+      Nstart <- Reduce(`+`, lapply(sequences, function(x) .countWords(match(x, states), s = s, k = k)))
       init <- Nstart / sum(Nstart)
     } else if (init.estim == "prod") {
-      Nstart <- as.vector(count(seq = unlist(sequences), wordsize = 1, alphabet = states))
+      Nstart <- .countWords(match(unlist(sequences), states), s = s, k = 1)
       prob <- Nstart / sum(Nstart)
       init <- as.vector(.productProb(length = k, prob = prob))
     } else if (init.estim == "unif") {
