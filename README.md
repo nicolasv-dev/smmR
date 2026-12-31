@@ -71,7 +71,7 @@ Simulation of two sequences, and estimation of the model, knowing the families
 of the distributions (`distr`) or not (non-parametric estimation):
 
 ```r
-seqs <- simulate(x, nsim = c(2000, 5000), seed = 1)
+seqs <- simulate(x, nsim = 2, sequence_size = c(2000, 5000), seed = 1)
 
 est <- fitsmm(seqs, states, type.sojourn = "fi",
               distr = c("geom", "pois", "dweibull"))

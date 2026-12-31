@@ -11,7 +11,11 @@ smmR 1.1.0 is a minor release (see NEWS.md):
   `smmDistribution()`, which declares new sojourn time distributions;
 * the log-likelihood of the censored models is corrected (and checked against
   an independent computation), as well as several reliability indicators;
-* non-parametric estimation with censoring at the beginning.
+* non-parametric estimation with censoring at the beginning;
+* smmR and drimmR (same maintainer) have generic functions with the same names:
+  the methods are now declared to both generic functions (delayed S3
+  registration), hence drimmR in Suggests; `simulate()` has a new argument
+  `sequence_size`.
 
 ## R CMD check results
 
