@@ -14,8 +14,9 @@ est <- suppressMessages(fitsmm(sequences = seq5000, states = states,
 
 test_that("logLik, AIC and BIC work for fitted semi-Markov models", {
   expect_equal(as.numeric(logLik(est)), -4593.57, tolerance = 1e-6)
-  expect_equal(as.numeric(AIC(est)), 9189.141, tolerance = 1e-6)
-  expect_equal(as.numeric(BIC(est)), 9195.658, tolerance = 1e-6)
+  # 9 parameters: lambda and 4 * (4 - 2) free transition probabilities
+  expect_equal(as.numeric(AIC(est)), 2 * 4593.57 + 2 * 9, tolerance = 1e-6)
+  expect_equal(as.numeric(BIC(est)), 2 * 4593.57 + 9 * log(nobs(est)), tolerance = 1e-6)
   # the argument 'sequences' can be named or not
   expect_equal(logLik(est, sequences = seq5000), logLik(est))
   expect_equal(logLik(est, seq5000), logLik(est))
@@ -347,7 +348,7 @@ test_that("the registry of the distributions: built-in and user-defined distribu
   expect_true(all(rle(seqs[[1]])$lengths[rle(seqs[[1]])$values == "a"] <= 6))
   est <- suppressMessages(fitsmm(seqs, st, "fi", distr = c("binom5test", "pois", "geom")))
   expect_equal(unname(coef(est)["prob(a)"]), 0.3, tolerance = 0.03)
-  expect_equal(get.Kpar(est), 3)
+  expect_equal(get.Kpar(est), 6) # 3 parameters of the laws, 3 transitions
   expect_true(all(is.finite(diag(vcov(est)))))
 
   # coupled case: type "fij" censored at the end (joint maximization)

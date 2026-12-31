@@ -90,21 +90,23 @@ get.f <- function(x, k) {
 #'   The number of parameters is:
 #'   * Markov chain of order \eqn{k} (`mm`, `mmfit`): the number of free
 #'     transition probabilities, \eqn{(s - 1) s^k}{(s - 1) s^k};
-#'   * parametric semi-Markov model (`smmparametric`): the number of
-#'     parameters of the sojourn time distributions, i.e. the sum over the
-#'     distributions of `distr` of 1 (`"geom"`, `"pois"`, `"unif"`) or 2
-#'     (`"nbinom"`, `"dweibull"`);
-#'   * nonparametric semi-Markov model (`smmnonparametric`) with maximal
-#'     sojourn time \eqn{k_{max}}{kmax}: \eqn{s (s - 2) (k_{max} - 1)}{s (s - 2) (kmax - 1)}
-#'     for `"fij"`, \eqn{s (k_{max} - 1)}{s (kmax - 1)} for `"fi"` and
-#'     `"fj"`, and \eqn{k_{max} - 1}{kmax - 1} for `"f"`.
+#'   * semi-Markov model: the number of free transition probabilities of the
+#'     embedded Markov chain, \eqn{s (s - 2)}{s (s - 2)} (its diagonal is 0),
+#'     plus the number of parameters of the sojourn time distributions:
+#'       - parametric model (`smmparametric`): the sum over the distributions
+#'         of `distr` of 1 (`"geom"`, `"pois"`, `"unif"`) or 2 (`"nbinom"`,
+#'         `"dweibull"`);
+#'       - nonparametric model (`smmnonparametric`) with maximal sojourn time
+#'         \eqn{k_{max}}{kmax}: \eqn{k_{max} - 1}{kmax - 1} for each
+#'         distribution, i.e. \eqn{s (s - 1) (k_{max} - 1)}{s (s - 1) (kmax - 1)}
+#'         for `"fij"`, \eqn{s (k_{max} - 1)}{s (kmax - 1)} for `"fi"` and
+#'         `"fj"`, and \eqn{k_{max} - 1}{kmax - 1} for `"f"`.
 #'
-#'   For the semi-Markov models, the transition probabilities of the embedded
-#'   Markov chain are not counted. This constant has no effect on the comparison
-#'   of semi-Markov models on the same states, but it must be added
-#'   (\eqn{s (s - 2)}{s (s - 2)} if all the transitions between different states are
-#'   possible) to compare the AIC or the BIC of a semi-Markov model with those of
-#'   a Markov chain (`mm`) or of a model of another package which counts them.
+#'   For a parametric model of type `"fij"`, the transitions declared
+#'   impossible (`NA` in `distr`) are not counted. The initial distribution is
+#'   never counted. A Markov chain of order 1 and the semi-Markov model of type
+#'   `"fi"` with geometric sojourn times, which are the same model, have the
+#'   same number of parameters.
 #'
 #' @param x An object of S3 class `mm`, `mmfit`, `smm` ([smmparametric] or
 #'   [smmnonparametric]) or `smmfit`.
@@ -120,7 +122,8 @@ get.f <- function(x, k) {
 #'                         nrow = 4, byrow = TRUE))
 #' get.Kpar(x)
 #'
-#' # Parametric semi-Markov model: geom (1) + pois (1) + dweibull (2) = 4
+#' # Parametric semi-Markov model: geom (1) + pois (1) + dweibull (2), and
+#' # 3 * (3 - 2) = 3 free transition probabilities: 7 parameters
 #' ptrans <- matrix(c(0, 0.6, 0.4,
 #'                    0.5, 0, 0.5,
 #'                    0.7, 0.3, 0), nrow = 3, byrow = TRUE)

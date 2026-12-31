@@ -18,6 +18,20 @@
   `AIC(x, sequences = seqs)`. The log-likelihood can still be computed on any
   sequences, for any model, with `logLik(x, sequences = seqs)`.
 
+* `get.Kpar()`, and so `AIC()`, `BIC()`, `summary()` and the column `Df` of
+  `anova()`: the free transition probabilities of the embedded Markov chain,
+  s (s - 2), are now counted in the number of parameters of the semi-Markov
+  models (for the parametric type `"fij"`, only the transitions declared
+  possible). The AIC and the BIC of a semi-Markov model can now be compared
+  with those of a Markov chain: a Markov chain of order 1 and the same model
+  written as a semi-Markov model with geometric sojourn times have the same
+  AIC. The order of the parametric semi-Markov models of the same type is
+  unchanged, and so are the likelihood ratio tests between them.
+
+* `get.Kpar()` of a non-parametric model of type `"fij"`: there are s (s - 1)
+  sojourn time distributions, and not s (s - 2). With two states, the number
+  of parameters was 0.
+
 ## New functions
 
 * Accessors to the components of the models: `get.states()`, `get.init()`,
@@ -66,6 +80,10 @@
   the non-parametric case.
 
 ## Bug fixes
+
+* `fitsmm()` with two states and censoring at the end failed for a geometric
+  or Poisson distribution with the type `"fij"`, and with the type `"fj"` when
+  the other distribution is uniform.
 
 * Discrete Weibull distribution (`distr = "dweibull"`): the estimation failed
   ("non-numeric argument to binary operator") when a state had no censored

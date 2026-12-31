@@ -362,7 +362,7 @@ get.f.smmnonparametric <- function(x, k) {
   type.sojourn <- x$type.sojourn
   
   if (type.sojourn == "fij") {
-    kpar <- s * (s - 2) * (kmax - 1)
+    kpar <- s * (s - 1) * (kmax - 1)
   } else if (type.sojourn == "fi") {
     kpar <- s * (kmax - 1)
   } else if (type.sojourn == "fj") {
@@ -371,7 +371,8 @@ get.f.smmnonparametric <- function(x, k) {
     kpar <- kmax - 1
   }
   
-  return(kpar)
+  # free transition probabilities of the embedded Markov chain
+  return(kpar + s * (s - 2))
 }
 
 

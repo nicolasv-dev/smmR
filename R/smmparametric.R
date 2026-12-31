@@ -554,7 +554,15 @@ get.f.smmparametric <- function(x, k) {
   # number of parameters of each distribution (registry of the distributions)
   kpar <- sum(vapply(distr[!is.na(distr)], function(d) .getDistribution(d)$npar, numeric(1)))
   
-  return(kpar)
+  # free transition probabilities of the embedded Markov chain; for the type
+  # "fij", the impossible transitions are declared by NA in 'distr'
+  if (x$type.sojourn == "fij") {
+    ktrans <- sum(pmax(rowSums(!is.na(distr)) - 1, 0))
+  } else {
+    ktrans <- x$s * (x$s - 2)
+  }
+  
+  return(kpar + ktrans)
 }
 
 

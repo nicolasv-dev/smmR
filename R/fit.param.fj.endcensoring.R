@@ -147,7 +147,7 @@
           } else if (distr[j] == "geom") {
             
             mle <- optim(par = theta0, logLik, method = "Brent", lower = 0, upper = 1)
-            param[j, ] <- mle$par
+            param[j, 1] <- mle$par
             
           } else if (distr[j] == "nbinom") {
             
@@ -173,7 +173,7 @@
           } else if (distr[j] == "pois") {
             
             mle <- optim(par = theta0, logLik, method = "Brent", lower = 0, upper = kmax - 1)
-            param[j, ] <- mle$par
+            param[j, 1] <- mle$par
             
           }
         }

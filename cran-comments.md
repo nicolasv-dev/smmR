@@ -11,6 +11,8 @@ smmR 1.1.0 is a minor release (see NEWS.md):
   `smmDistribution()`, which declares new sojourn time distributions;
 * the log-likelihood of the censored models is corrected (and checked against
   an independent computation), as well as several reliability indicators;
+* the number of parameters used by the AIC and the BIC of the semi-Markov models
+  now includes the transition probabilities;
 * non-parametric estimation with censoring at the beginning;
 * smmR and drimmR (same maintainer) have generic functions with the same names:
   the methods are now declared to both generic functions (delayed S3
