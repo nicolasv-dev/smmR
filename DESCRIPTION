@@ -2,7 +2,7 @@ Type: Package
 Package: smmR
 Title: Simulation, Estimation and Reliability of Semi-Markov Models
 Version: 1.1.0
-Date: 2026-12-13
+Date: 2026-12-31
 Authors@R: c(person("Vlad Stefan", "Barbu", role = c("aut"),
     comment = c(ORCID = "0000-0002-0840-016X")),
     person("Florian", "Lecocq", role = c("aut")),

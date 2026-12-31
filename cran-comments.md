@@ -17,6 +17,10 @@ smmR 1.1.0 is a minor release (see NEWS.md):
 
 0 errors | 0 warnings | 0 notes
 
+The note on the Fedora machines for version 1.0.7 ("Please ensure
+forceSymbols = TRUE in 'smmR.so'") is addressed: `R_forceSymbols()` is now
+called when the package is loaded.
+
 ## Test environments
 
 * local: Ubuntu 22.04, R 4.6.2 (R CMD check --as-cran, with the remote checks)

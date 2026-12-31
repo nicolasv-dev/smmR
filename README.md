@@ -10,14 +10,17 @@ and the simulation and estimation of Markov chains of order *k*.
   states (`"fij"`), on the current state only (`"fi"`), on the next state only
   (`"fj"`) or on none of them (`"f"`). They are either non-parametric, or chosen
   among the uniform, geometric, Poisson, discrete Weibull and negative binomial
-  distributions.
+  distributions, or declared by the user with `smmDistribution()`.
 * **Estimation** by maximum likelihood, from one or several sequences, with or
   without censoring at the beginning and/or at the end of the sequences.
 * **Objects and methods**: a model is specified by `smmparametric()`,
   `smmnonparametric()` or `mm()` and fitted by `fitsmm()` or `fitmm()`; the
   specified and fitted models share the methods `print()`, `simulate()`,
-  `plot()`, `coef()`, `logLik()`, `AIC()` and `BIC()`, and the fitted models also
-  have `summary()`, `vcov()` (standard errors of the parameters) and `nobs()`.
+  `coef()` and `logLik()`, and `plot()` for the semi-Markov models. The fitted
+  models also have `summary()`, `vcov()`, `confint()`, `nobs()` and `anova()`
+  (likelihood ratio tests), and `AIC()` and `BIC()` apply to them. The components
+  of a model are given by `get.states()`, `get.init()`, `get.ptrans()`,
+  `get.type.sojourn()`, `get.distr()` and `get.param()`.
 * **Reliability**: reliability, availability, maintainability, BMP- and
   RG-failure rates, mean times to failure and to repair, with asymptotic
   confidence intervals for the fitted models.
@@ -102,6 +105,10 @@ The implemented methods are described in:
   nonparametric semi-Markov models. *Journal of Nonparametric Statistics*,
   23(3), 719-739.
   [doi:10.1080/10485252.2011.555543](https://doi.org/10.1080/10485252.2011.555543)
+* I. Votsi and A. Brouste (2019). Confidence interval for the mean time to
+  failure in semi-Markov models: an application to wind energy production.
+  *Journal of Applied Statistics*, 46(10), 1756-1773.
+  [doi:10.1080/02664763.2019.1566449](https://doi.org/10.1080/02664763.2019.1566449)
 
 smmR replaces the package [SMM](https://CRAN.R-project.org/package=SMM)
 (V. S. Barbu, C. Bérard, D. Cellier, M. Sautreuil and N. Vergne (2018). SMM: An

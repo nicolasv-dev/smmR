@@ -35,7 +35,8 @@
   `summary()`. `smmDistribution()` without argument lists the available
   distributions. Internally, the five built-in distributions are now
   described in the same registry, which is used by all the functions of the
-  package (the results for the built-in distributions are unchanged).
+  package (the results for the built-in distributions only change through the
+  bug fixes below).
 
 * `anova()` methods for the fitted models (`smmfit`, `mmfit`): likelihood
   ratio tests between nested models fitted on the same sequences, with their
