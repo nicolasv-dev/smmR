@@ -178,7 +178,6 @@ Journal of Applied Statistics, 46:10, 1756-1773. \doi{10.1080/02664763.2019.1566
 Useful links:
 \itemize{
   \item \url{https://github.com/nicolasv-dev/smmR}
-  \item \url{https://lmrs.pages.math.cnrs.fr/statistique/smmR}
   \item Report bugs at \url{https://github.com/nicolasv-dev/smmR/issues}
 }
 

@@ -1,6 +1,6 @@
 # smmR: Simulation, Estimation and Reliability of Semi-Markov Models
 
-[![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR) [![Website](https://img.shields.io/badge/website-pkgdown-blue)](https://lmrs.pages.math.cnrs.fr/statistique/smmR/)
+[![CRAN versions](https://www.r-pkg.org/badges/version/smmR)](https://CRAN.R-project.org/package=smmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/smmR)](https://CRAN.R-project.org/package=smmR)
 
 **smmR** performs the simulation, the parametric and non-parametric estimation
 and the reliability analysis of multi-state discrete-time semi-Markov models,
@@ -30,9 +30,9 @@ and the simulation and estimation of Markov chains of order *k*.
 * **Data**: the data set `rouenRain` (daily precipitation at Rouen-Boos, France,
   1995-2024).
 
-The documentation is on the [website of the package](https://lmrs.pages.math.cnrs.fr/statistique/smmR/),
-with the help pages and the vignettes ([introduction](https://lmrs.pages.math.cnrs.fr/statistique/smmR/articles/smmR.html)
-and [reliability of a textile factory](https://lmrs.pages.math.cnrs.fr/statistique/smmR/articles/Textile-Factory.html)).
+The help pages and the two vignettes (introduction, and reliability of a textile
+factory) are on the [CRAN page of the package](https://CRAN.R-project.org/package=smmR);
+in R, see `help(package = "smmR")` and `browseVignettes("smmR")`.
 
 ## Install
 
