@@ -182,6 +182,9 @@
 
 ## Other changes
 
+* The native routines are only accessible by their registered symbols
+  (`R_forceSymbols()`), as asked by the checks of CRAN.
+
 * New directory `data-raw/` with the script that builds the data set
   `rouenRain` from the Météo-France file.
 

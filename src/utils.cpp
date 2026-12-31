@@ -1199,3 +1199,12 @@ arma::vec varMTTF(arma::uvec& indices_u, arma::uvec& indices_d, arma::vec& m, ar
   return sigma2;
   
 }
+
+
+// The native routines are only called by their registered symbols, never by
+// their names given as character strings (check of CRAN: forceSymbols = TRUE).
+// This function is called by R_init_smmR() (see RcppExports.cpp).
+// [[Rcpp::init]]
+void forceSymbols(DllInfo* dll) {
+  R_forceSymbols(dll, TRUE);
+}

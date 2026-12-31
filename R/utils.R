@@ -132,10 +132,6 @@
   return(dnbinom(x = x - 1, size = size, prob = prob))
 }
 
-.ddweibull <- function(x, q, beta) {
-  return(.ddweibull(x = x, q = q, beta = beta, zero = FALSE))
-}
-
 ## __________________________________________________________
 ## Functions giving the quantiles of the densities
 ## __________________________________________________________
